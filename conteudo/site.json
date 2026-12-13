@@ -1,0 +1,615 @@
+{
+ "slug": "honeybee-auto",
+ "nome": "Honeybee.auto",
+ "base": "Honeybee",
+ "sufixo": ".auto",
+ "slogan": "Work smarter, together.",
+ "num": 30,
+ "linha": "Code Fauna Studio",
+ "versao_css": 1,
+ "esquema": "dark",
+ "cores": {
+  "fundo": "#1b1a17"
+ },
+ "fontes": {
+  "google": "family=Archivo:wght@600;800&family=Archivo+Narrow:wght@400;600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600"
+ },
+ "seo": {
+  "titulo": {
+   "pt": "Curso de automação de processos grátis, com no-code · Honeybee.auto",
+   "en": "Free process automation course, with no-code · Honeybee.auto"
+  },
+  "desc": {
+   "pt": "Curso grátis de automação de processos, jogando: 12 mundos de mapeamento de processos, gatilhos, condições, APIs, webhooks, RPA, low-code, agentes de IA com aprovação humana e ROI. Em breve, em português e inglês.",
+   "en": "Free process automation course, played as a game: 12 worlds of process mapping, triggers, conditions, APIs, webhooks, RPA, low-code, AI agents with human approval and ROI. Coming soon, in Portuguese and English."
+  },
+  "ensina": [
+   "automação de processos",
+   "no-code e low-code",
+   "RPA",
+   "webhooks e APIs",
+   "mapeamento de processos",
+   "agentes de IA",
+   "idempotência",
+   "produtividade"
+  ]
+ },
+ "hero": {
+  "kicker": {
+   "pt": "Automação de processos",
+   "en": "Process automation"
+  },
+  "lead": {
+   "pt": "A colmeia Melia perde horas com tarefas repetidas toda semana. Com a abelha Honeybee, você primeiro redesenha o processo e só depois automatiza, com gatilhos, regras, tratamento de erro e uma pessoa aprovando o que importa.",
+   "en": "The Melia hive loses hours every week to repetitive tasks. With Honeybee the bee, you redesign the process first and only then automate it, with triggers, rules, error handling and a person approving what matters."
+  }
+ },
+ "widget": {
+  "tipo": "terminal",
+  "titulo": {
+   "pt": "Fluxo da colmeia · simulado",
+   "en": "Hive flow · simulated"
+  },
+  "linhas": [
+   {
+    "t": "seg 08h",
+    "rotulo": "GATILHO",
+    "nivel": "info",
+    "pt": "chegaram 6 planilhas semanais",
+    "en": "6 weekly spreadsheets arrived"
+   },
+   {
+    "t": "seg 08h",
+    "rotulo": "REGRA",
+    "nivel": "ok",
+    "pt": "colunas validadas em 5 de 6",
+    "en": "columns validated in 5 of 6"
+   },
+   {
+    "t": "seg 08h",
+    "rotulo": "ERRO",
+    "nivel": "alerta",
+    "pt": "planilha 4 sem a coluna “total”",
+    "en": "spreadsheet 4 missing the “total” column"
+   },
+   {
+    "t": "seg 08h",
+    "rotulo": "ALERTA",
+    "nivel": "info",
+    "pt": "aviso enviado para a responsável",
+    "en": "notice sent to the owner"
+   },
+   {
+    "t": "seg 08h",
+    "rotulo": "OK",
+    "nivel": "ok",
+    "pt": "12 linhas duplicadas removidas",
+    "en": "12 duplicate rows removed"
+   },
+   {
+    "t": "mês",
+    "rotulo": "ROI",
+    "nivel": "ok",
+    "pt": "≈ 6 h poupadas por semana",
+    "en": "≈ 6 h saved per week"
+   }
+  ]
+ },
+ "sobre": {
+  "texto": {
+   "pt": "Squirrel.sheet ensina planilhas e Ant.api, o que acontece por trás das APIs. Honeybee.auto junta as peças para tirar o trabalho repetido das pessoas, sem perder o controle quando algo dá errado.",
+   "en": "Squirrel.sheet teaches spreadsheets and Ant.api, what happens behind APIs. Honeybee.auto puts the pieces together to take repetitive work off people's plates, without losing control when something goes wrong."
+  },
+  "publico": {
+   "pt": "Ninguém precisa de pré-requisito. Lógica básica ajuda.",
+   "en": "No prerequisites needed. Basic logic helps."
+  },
+  "lugar": {
+   "pt": "Code Fauna Studio: experiência profissional especial, fora das trilhas obrigatórias.",
+   "en": "Code Fauna Studio: a special professional experience, outside the required tracks."
+  }
+ },
+ "jornada": {
+  "titulo": {
+   "pt": "Quatro atos, da tarefa repetida à colmeia automatizada",
+   "en": "Four acts, from a repetitive task to an automated hive"
+  },
+  "texto": {
+   "pt": "A ordem é sugerida e um diagnóstico pode indicar por onde começar. Cada ato termina com um desafio em que você explica o seu raciocínio.",
+   "en": "The order is a suggestion and a diagnostic can point you to a starting place. Each act ends with a challenge where you explain your reasoning."
+  }
+ },
+ "atos": [
+  {
+   "nome": {
+    "pt": "Descobrir",
+    "en": "Discover"
+   },
+   "desc": {
+    "pt": "Mapear e simplificar o processo, escolher o gatilho e configurar as primeiras ações.",
+    "en": "Map and simplify the process, choose the trigger and set up the first actions."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Fundamentar",
+    "en": "Lay foundations"
+   },
+   "desc": {
+    "pt": "Criar regras e caminhos, transformar dados entre sistemas e conectar APIs e webhooks.",
+    "en": "Create rules and branches, transform data between systems and connect APIs and webhooks."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Investigar",
+    "en": "Investigate"
+   },
+   "desc": {
+    "pt": "Lidar com falhas sem duplicar nada, automatizar telas com cuidado e comparar plataformas.",
+    "en": "Handle failures without duplicating anything, automate screens carefully and compare platforms."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Entregar",
+    "en": "Deliver"
+   },
+   "desc": {
+    "pt": "Pôr IA com aprovação humana, medir o ganho real e manter tudo sob controle.",
+    "en": "Add AI with human approval, measure the real gain and keep everything under control."
+   }
+  }
+ ],
+ "mundos": [
+  {
+   "n": 1,
+   "nome": "Process",
+   "ato": 1,
+   "icone": "cascata",
+   "comp": {
+    "pt": "Mapear e simplificar processos",
+    "en": "Mapping and simplifying processes"
+   },
+   "missao": {
+    "pt": "Desenhar como o relatório semanal é feito hoje e cortar etapas inúteis.",
+    "en": "Draw how the weekly report is made today and cut useless steps."
+   },
+   "sabe": {
+    "pt": "Mapear um processo e simplificá-lo antes de automatizar.",
+    "en": "Map a process and simplify it before automating."
+   }
+  },
+  {
+   "n": 2,
+   "nome": "Trigger",
+   "ato": 1,
+   "icone": "sino",
+   "comp": {
+    "pt": "Eventos e gatilhos",
+    "en": "Events and triggers"
+   },
+   "missao": {
+    "pt": "Escolher o que dispara o fluxo: horário, e-mail ou arquivo novo.",
+    "en": "Choose what starts the flow: a schedule, an email or a new file."
+   },
+   "sabe": {
+    "pt": "Escolher o gatilho certo e evitar disparos repetidos.",
+    "en": "Choose the right trigger and avoid repeated firing."
+   }
+  },
+  {
+   "n": 3,
+   "nome": "Actions",
+   "ato": 1,
+   "icone": "engrenagem",
+   "comp": {
+    "pt": "Ações e parâmetros",
+    "en": "Actions and parameters"
+   },
+   "missao": {
+    "pt": "Configurar as ações que juntam as planilhas.",
+    "en": "Configure the actions that merge the spreadsheets."
+   },
+   "sabe": {
+    "pt": "Encadear ações com parâmetros claros e testáveis.",
+    "en": "Chain actions with clear, testable parameters."
+   }
+  },
+  {
+   "n": 4,
+   "nome": "Conditions",
+   "ato": 2,
+   "icone": "bifurca",
+   "comp": {
+    "pt": "Regras e ramificações",
+    "en": "Rules and branches"
+   },
+   "missao": {
+    "pt": "Mandar pedidos grandes para aprovação e o resto direto.",
+    "en": "Send large orders for approval and the rest straight through."
+   },
+   "sabe": {
+    "pt": "Criar regras e caminhos que cobrem os casos de exceção.",
+    "en": "Create rules and branches that cover the exception cases."
+   }
+  },
+  {
+   "n": 5,
+   "nome": "Transform",
+   "ato": 2,
+   "icone": "tabela",
+   "comp": {
+    "pt": "Mapeamento de dados",
+    "en": "Data mapping"
+   },
+   "missao": {
+    "pt": "Converter datas e nomes de colunas entre dois sistemas.",
+    "en": "Convert dates and column names between two systems."
+   },
+   "sabe": {
+    "pt": "Mapear e transformar dados entre formatos sem perder informação.",
+    "en": "Map and transform data between formats without losing information."
+   }
+  },
+  {
+   "n": 6,
+   "nome": "Connect",
+   "ato": 2,
+   "icone": "ida-volta",
+   "comp": {
+    "pt": "APIs e webhooks",
+    "en": "APIs and webhooks"
+   },
+   "missao": {
+    "pt": "Receber o aviso de pagamento por webhook e atualizar o pedido.",
+    "en": "Receive the payment notice by webhook and update the order."
+   },
+   "sabe": {
+    "pt": "Conectar sistemas por API e webhook com autenticação.",
+    "en": "Connect systems through APIs and webhooks with authentication."
+   }
+  },
+  {
+   "n": 7,
+   "nome": "Retry",
+   "ato": 3,
+   "icone": "pulso",
+   "comp": {
+    "pt": "Falhas, repetição e idempotência",
+    "en": "Failures, retries and idempotency"
+   },
+   "missao": {
+    "pt": "Fazer o fluxo tentar de novo sem mandar o e-mail duas vezes.",
+    "en": "Make the flow retry without sending the email twice."
+   },
+   "sabe": {
+    "pt": "Tratar falhas com novas tentativas seguras e alertas.",
+    "en": "Handle failures with safe retries and alerts."
+   }
+  },
+  {
+   "n": 8,
+   "nome": "RPA",
+   "ato": 3,
+   "icone": "robo",
+   "comp": {
+    "pt": "Automação de interface e limites",
+    "en": "UI automation and its limits"
+   },
+   "missao": {
+    "pt": "Automatizar um sistema antigo que só tem tela.",
+    "en": "Automate an old system that only has a screen."
+   },
+   "sabe": {
+    "pt": "Usar RPA quando não há API e saber por que ele é frágil.",
+    "en": "Use RPA when there's no API and know why it's fragile."
+   }
+  },
+  {
+   "n": 9,
+   "nome": "LowCode",
+   "ato": 3,
+   "icone": "camadas",
+   "comp": {
+    "pt": "Comparar plataformas",
+    "en": "Comparing platforms"
+   },
+   "missao": {
+    "pt": "Escolher entre duas plataformas para o fluxo da colmeia.",
+    "en": "Choose between two platforms for the hive's flow."
+   },
+   "sabe": {
+    "pt": "Comparar plataformas low-code por custo, limites e dependência.",
+    "en": "Compare low-code platforms by cost, limits and lock-in."
+   }
+  },
+  {
+   "n": 10,
+   "nome": "Agents",
+   "ato": 4,
+   "icone": "cerebro",
+   "comp": {
+    "pt": "IA com aprovação humana",
+    "en": "AI with human approval"
+   },
+   "missao": {
+    "pt": "Deixar a IA rascunhar respostas que uma pessoa aprova.",
+    "en": "Let AI draft replies that a person approves."
+   },
+   "sabe": {
+    "pt": "Pôr IA num fluxo com pontos de aprovação humana.",
+    "en": "Put AI into a flow with human approval points."
+   }
+  },
+  {
+   "n": 11,
+   "nome": "Measure",
+   "ato": 4,
+   "icone": "relogio",
+   "comp": {
+    "pt": "ROI, tempo e qualidade",
+    "en": "ROI, time and quality"
+   },
+   "missao": {
+    "pt": "Calcular quantas horas a automação realmente poupou.",
+    "en": "Work out how many hours the automation really saved."
+   },
+   "sabe": {
+    "pt": "Medir ganho de tempo e qualidade e calcular o retorno honestamente.",
+    "en": "Measure time and quality gains and calculate the return honestly."
+   }
+  },
+  {
+   "n": 12,
+   "nome": "Control",
+   "ato": 4,
+   "icone": "cadeado",
+   "comp": {
+    "pt": "Permissões, logs e manutenção",
+    "en": "Permissions, logs and maintenance"
+   },
+   "missao": {
+    "pt": "Deixar o fluxo pronto para outra pessoa manter.",
+    "en": "Get the flow ready for someone else to maintain."
+   },
+   "sabe": {
+    "pt": "Controlar permissões, registrar logs e documentar para manutenção.",
+    "en": "Control permissions, keep logs and document for maintenance."
+   }
+  }
+ ],
+ "ciclo": [
+  {
+   "nome": {
+    "pt": "Observar",
+    "en": "Observe"
+   },
+   "desc": {
+    "pt": "Ler o caso e achar o problema.",
+    "en": "Read the case and spot the problem."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Prever",
+    "en": "Predict"
+   },
+   "desc": {
+    "pt": "Dizer o que deve acontecer.",
+    "en": "Say what should happen."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Experimentar",
+    "en": "Experiment"
+   },
+   "desc": {
+    "pt": "Rodar o fluxo no motor simulado.",
+    "en": "Run the flow in the simulated engine."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Interpretar",
+    "en": "Interpret"
+   },
+   "desc": {
+    "pt": "Explicar o resultado e o limite.",
+    "en": "Explain the result and the limit."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Transferir",
+    "en": "Transfer"
+   },
+   "desc": {
+    "pt": "Resolver um caso novo com menos ajuda.",
+    "en": "Solve a new case with less help."
+   }
+  }
+ ],
+ "missao_demo": {
+  "titulo": {
+   "pt": "As planilhas de segunda-feira",
+   "en": "The Monday spreadsheets"
+  },
+  "cena": {
+   "pt": "Toda segunda, alguém junta à mão seis planilhas semanais, apaga linhas repetidas e manda o resumo. Leva a manhã inteira.",
+   "en": "Every Monday, someone merges six weekly spreadsheets by hand, deletes repeated rows and sends the summary. It takes the whole morning."
+  },
+  "acao": {
+   "pt": "Você automatiza a consolidação com validação, tratamento de linhas duplicadas, alerta de falhas e cálculo das horas poupadas.",
+   "en": "You automate the merge with validation, duplicate-row handling, failure alerts and a calculation of hours saved."
+  },
+  "criterio": {
+   "pt": "Planilha com coluna faltando gera alerta em vez de sumir, nenhuma linha é duplicada, rodar de novo não repete nada e o ganho de tempo vem com a conta explicada.",
+   "en": "A spreadsheet with a missing column raises an alert instead of vanishing, no row is duplicated, running again repeats nothing and the time saved comes with the maths explained."
+  },
+  "transferencia": {
+   "pt": "Agora uma das planilhas chega com duas horas de atraso. O fluxo espera, avisa ou segue sem ela?",
+   "en": "Now one of the spreadsheets arrives two hours late. Does the flow wait, alert or carry on without it?"
+  }
+ },
+ "personagens_titulo": {
+  "pt": "Quem está com você na colmeia",
+  "en": "Who is with you in the hive"
+ },
+ "personagens": [
+  {
+   "nome": "Honeybee",
+   "arte": "p-honeybee",
+   "cor": "#f2b134",
+   "papel": {
+    "pt": "Guia · arquiteta de fluxos",
+    "en": "Guide · flow architect"
+   },
+   "desc": {
+    "pt": "Conhece cada favo da colmeia. Antes de automatizar, pergunta “essa etapa precisa existir?”, e deixa você desenhar o fluxo.",
+    "en": "Knows every cell of the hive. Before automating, she asks “does this step need to exist?”, and lets you design the flow."
+   }
+  },
+  {
+   "nome": "Gui",
+   "arte": "p-aprendiz",
+   "cor": "#8fc7a0",
+   "papel": {
+    "pt": "Aprendiz · assistente administrativo",
+    "en": "Apprentice · admin assistant"
+   },
+   "desc": {
+    "pt": "Quer automatizar tudo, até o que nem devia existir. Os fluxos dele são o ponto de partida das missões.",
+    "en": "Wants to automate everything, even what shouldn't exist. His flows are where missions start."
+   }
+  },
+  {
+   "nome": "Dona Neide",
+   "arte": "p-mentora",
+   "cor": "#e98a6b",
+   "papel": {
+    "pt": "Mentora de campo · gerente da operação",
+    "en": "Field mentor · operations manager"
+   },
+   "desc": {
+    "pt": "Faz a colmeia funcionar há trinta anos. Questiona cada resultado: e se cair no feriado? Quem conserta quando você sair de férias?",
+    "en": "Has kept the hive running for thirty years. She questions every result: what if it fails on a holiday? Who fixes it when you're on leave?"
+   }
+  }
+ ],
+ "projeto": {
+  "titulo": {
+   "pt": "A operação da colmeia, antes e depois",
+   "en": "The hive's operation, before and after"
+  },
+  "texto": {
+   "pt": "Entregar um fluxo de automação para uma operação fictícia, com mapa de antes e depois, testes, controles e análise de benefício.",
+   "en": "Deliver an automation flow for a fictional operation, with a before-and-after map, tests, controls and a benefit analysis."
+  }
+ },
+ "rubrica": [
+  {
+   "nome": {
+    "pt": "Reconhecer",
+    "en": "Recognise"
+   },
+   "ev": {
+    "pt": "Identifica o conceito certo e separa exemplos de contraexemplos.",
+    "en": "Identifies the right concept and tells examples from counterexamples."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Aplicar",
+    "en": "Apply"
+   },
+   "ev": {
+    "pt": "Resolve um problema guiado e confere o resultado.",
+    "en": "Solves a guided problem and checks the result."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Transferir",
+    "en": "Transfer"
+   },
+   "ev": {
+    "pt": "Resolve uma situação inédita com critérios explícitos.",
+    "en": "Solves a new situation with explicit criteria."
+   }
+  },
+  {
+   "nome": {
+    "pt": "Avaliar",
+    "en": "Evaluate"
+   },
+   "ev": {
+    "pt": "Justifica escolhas, limites, evidências e alternativas.",
+    "en": "Justifies choices, limits, evidence and alternatives."
+   }
+  }
+ ],
+ "rubrica_nota": {
+  "pt": "O certificado depende das competências essenciais, e XP não substitui domínio. Não equivale a uma qualificação profissional regulamentada.",
+  "en": "The certificate depends on the essential competencies, and XP never replaces mastery. It is not a regulated professional qualification."
+ },
+ "mvp": {
+  "texto": {
+   "pt": "O primeiro recorte traz quatro mundos com um editor de nós acessível, com diagnóstico inicial, revisão espaçada e feedback em português e inglês.",
+   "en": "The first slice brings four worlds with an accessible node editor, with an initial diagnostic, spaced review and feedback in Portuguese and English."
+  },
+  "mundos": [
+   "Process",
+   "Trigger",
+   "Conditions",
+   "Retry"
+  ]
+ },
+ "principios_titulo": {
+  "pt": "Redesenhar antes de automatizar",
+  "en": "Redesign before you automate"
+ },
+ "principios": [
+  {
+   "t": {
+    "pt": "Nada sai da simulação",
+    "en": "Nothing leaves the simulation"
+   },
+   "d": {
+    "pt": "O jogo não envia mensagens, não mexe em contas e não conecta serviços reais sem autorização.",
+    "en": "The game sends no messages, touches no accounts and connects no real services without permission."
+   }
+  },
+  {
+   "t": {
+    "pt": "Pessoa no comando",
+    "en": "A person in charge"
+   },
+   "d": {
+    "pt": "Automação e IA ganham pontos quando deixam claro onde uma pessoa aprova.",
+    "en": "Automation and AI score when they make clear where a person approves."
+   }
+  },
+  {
+   "t": {
+    "pt": "Sem pressa artificial",
+    "en": "No artificial rush"
+   },
+   "d": {
+    "pt": "Sem cronômetro obrigatório, sem ranking, sem perder progresso por ficar dias fora.",
+    "en": "No mandatory timer, no ranking, no lost progress for being away for days."
+   }
+  },
+  {
+   "t": {
+    "pt": "Acessível",
+    "en": "Accessible"
+   },
+   "d": {
+    "pt": "Teclado e foco visível, fluxogramas com alternativa em texto, movimento reduzido e feedback que não depende só de cor ou som.",
+    "en": "Keyboard and visible focus, flowcharts with a text alternative, reduced motion and feedback that never relies on colour or sound alone."
+   }
+  }
+ ]
+}
