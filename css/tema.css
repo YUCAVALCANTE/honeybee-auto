@@ -1,0 +1,48 @@
+/* Honeybee.auto · a colmeia Melia, fluxos hexagonais e processos que se repetem
+   Grafite #1b1a17, âmbar #f5b324, mel #ffd36b, cera #f4ecd8 (GDD: âmbar e grafite, linguagem hexagonal). */
+:root {
+  --fundo: #1b1a17;
+  --painel: #24221e;
+  --painel-2: #2e2b25;
+  --destaque: #f5b324;
+  --destaque-txt: #ffc94d;
+  --sobre-destaque: #1b1a17;
+  --segunda: #8fd0a8;
+  --segunda-txt: #a5dcba;
+  --tinta: #f6f0e2;
+  --suave: #cdc5b4;
+  --linha: rgba(246, 240, 226, .13);
+  --alerta: #ff9e80;
+  --titulo: "Archivo", system-ui, sans-serif;
+  --fonte: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+h1 { font-weight: 800; letter-spacing: -.03em; }
+.kicker { font-family: "Archivo Narrow", var(--mono); }
+
+/* Honeybee paira batendo as asas e pisca; a gota de mel percorre o fluxo e cada etapa acende */
+.hb-voo { animation: hb-voo 3s ease-in-out infinite; }
+@keyframes hb-voo { 0%, 100% { transform: translate(236px, 146px) scale(1.4); } 50% { transform: translate(236px, 134px) scale(1.4); } }
+.hb-asa { transform-box: fill-box; transform-origin: bottom center; animation: hb-asa .22s ease-in-out infinite alternate; }
+@keyframes hb-asa { from { transform: scaleY(1); } to { transform: scaleY(.6); } }
+.hb-olho { transform-box: fill-box; transform-origin: center; animation: hb-pisca 4.4s infinite; }
+@keyframes hb-pisca { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.hb-etapa { animation: hb-acende 4.8s ease-in-out infinite; }
+.hb-etapa:nth-of-type(2) { animation-delay: 1.2s; } .hb-etapa:nth-of-type(3) { animation-delay: 2.4s; } .hb-etapa:nth-of-type(4) { animation-delay: 3.6s; }
+@keyframes hb-acende { 0%, 100% { fill: #2e2b25; } 12%, 30% { fill: #f5b324; } }
+.hb-gota { offset-path: path("M90 290 L170 250 L250 290 L330 250"); animation: hb-gota 4.8s linear infinite; }
+@keyframes hb-gota { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.hb-gira { transform-box: fill-box; transform-origin: center; animation: hb-gira 120s linear infinite; }
+@keyframes hb-gira { to { transform: rotate(360deg); } }
+
+/* missão de exemplo: seis planilhas viram um resumo; a quarta é barrada */
+.demo .hb-pl { animation: hb-junta 5s ease-in-out infinite; }
+@keyframes hb-junta { 0%, 20% { transform: translateX(0); opacity: 1; } 55%, 100% { transform: translateX(70px); opacity: 0; } }
+.demo .hb-pl.hb-erro { animation: hb-barra 5s ease-in-out infinite; }
+@keyframes hb-barra { 0%, 20% { transform: translateX(0); } 40%, 100% { transform: translateX(26px); } }
+.demo .hb-res { animation: hb-res 5s ease-in-out infinite; }
+@keyframes hb-res { 0%, 50% { opacity: 0; } 65%, 100% { opacity: 1; } }
+
+.mundo details { border-radius: 4px; }
+.atos .num { clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); border-radius: 0; }

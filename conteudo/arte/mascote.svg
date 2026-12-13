@@ -1,0 +1,31 @@
+<svg viewBox="0 0 440 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hb-t"><title id="hb-t">Honeybee, a abelha que automatiza processos, voa sobre um fluxo de quatro etapas hexagonais na colmeia Melia</title>
+<defs><clipPath id="hbc"><circle cx="220" cy="214" r="176"/></clipPath></defs>
+<circle cx="220" cy="214" r="190" fill="none" stroke="#f5b324" stroke-opacity=".3" stroke-width="2" stroke-dasharray="10 6" class="hb-gira"/>
+<circle cx="220" cy="214" r="176" fill="#24221e" stroke="#f5b324" stroke-opacity=".5" stroke-width="3"/>
+<g clip-path="url(#hbc)">
+ <g fill="none" stroke="#f5b324" stroke-opacity=".12" stroke-width="2"><polygon points="104.0,110.0 87.0,139.4 53.0,139.4 36.0,110.0 53.0,80.6 87.0,80.6"/><polygon points="155.0,80.0 138.0,109.4 104.0,109.4 87.0,80.0 104.0,50.6 138.0,50.6"/><polygon points="155.0,140.0 138.0,169.4 104.0,169.4 87.0,140.0 104.0,110.6 138.0,110.6"/><polygon points="394.0,100.0 377.0,129.4 343.0,129.4 326.0,100.0 343.0,70.6 377.0,70.6"/><polygon points="394.0,160.0 377.0,189.4 343.0,189.4 326.0,160.0 343.0,130.6 377.0,130.6"/></g>
+ <path d="M90 290 L170 250 L250 290 L330 250" fill="none" stroke="#cdc5b4" stroke-opacity=".5" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/>
+ <polygon class="hb-etapa" points="116.0,290.0 103.0,312.5 77.0,312.5 64.0,290.0 77.0,267.5 103.0,267.5" fill="#2e2b25" stroke="#f5b324" stroke-width="3"/>
+ <polygon class="hb-etapa" points="196.0,250.0 183.0,272.5 157.0,272.5 144.0,250.0 157.0,227.5 183.0,227.5" fill="#2e2b25" stroke="#f5b324" stroke-width="3"/>
+ <polygon class="hb-etapa" points="276.0,290.0 263.0,312.5 237.0,312.5 224.0,290.0 237.0,267.5 263.0,267.5" fill="#2e2b25" stroke="#f5b324" stroke-width="3"/>
+ <polygon class="hb-etapa" points="356.0,250.0 343.0,272.5 317.0,272.5 304.0,250.0 317.0,227.5 343.0,227.5" fill="#2e2b25" stroke="#8fd0a8" stroke-width="3"/>
+ <g fill="none" stroke="#f6f0e2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M80 290 h20 M90 280 v20"/><path d="M160 244 h20 M160 252 h14 M160 260 h18" transform="translate(0 -4)"/><path d="M242 282 l16 16 M258 282 l-16 16"/><path d="M320 250 l7 7 l13 -13"/></g>
+ <circle class="hb-gota" r="7" fill="#ffd36b" stroke="#1b1a17" stroke-width="2"/>
+ <path d="M0 350 H440 V420 H0z" fill="#1b1a17"/>
+ <g fill="#f5b324" fill-opacity=".18"><polygon points="142.0,380.0 131.0,399.1 109.0,399.1 98.0,380.0 109.0,360.9 131.0,360.9"/><polygon points="182.0,400.0 171.0,419.1 149.0,419.1 138.0,400.0 149.0,380.9 171.0,380.9"/><polygon points="322.0,384.0 311.0,403.1 289.0,403.1 278.0,384.0 289.0,364.9 311.0,364.9"/></g>
+</g>
+<g class="hb-voo" transform="translate(236 146) scale(1.4)">
+ <ellipse class="hb-asa" cx="-14" cy="-40" rx="18" ry="30" fill="#f6f0e2" fill-opacity=".6" stroke="#0e0d0b" stroke-width="3" transform="rotate(-20 -14 -40)"/>
+ <ellipse class="hb-asa" cx="16" cy="-42" rx="16" ry="28" fill="#f6f0e2" fill-opacity=".6" stroke="#0e0d0b" stroke-width="3" transform="rotate(20 16 -42)"/>
+ <ellipse cx="-30" cy="4" rx="44" ry="32" fill="#f5b324" stroke="#0e0d0b" stroke-width="5"/>
+ <path d="M-48 -26 C-56 -6 -56 16 -48 34 M-24 -30 C-32 -8 -32 18 -24 36" fill="none" stroke="#0e0d0b" stroke-width="9"/>
+ <path d="M-74 4 l-14 2 l14 4z" fill="#0e0d0b"/>
+ <circle cx="26" cy="-4" r="30" fill="#ffd36b" stroke="#0e0d0b" stroke-width="5"/>
+ <path d="M18 -32 C14 -50 4 -58 -6 -60 M34 -32 C40 -50 50 -56 60 -56" fill="none" stroke="#0e0d0b" stroke-width="4" stroke-linecap="round"/><circle cx="-7" cy="-60" r="5" fill="#0e0d0b"/><circle cx="61" cy="-56" r="5" fill="#0e0d0b"/>
+ <g class="hb-olho"><circle cx="16" cy="-8" r="8" fill="#fff"/><circle cx="18" cy="-8" r="4.5" fill="#0e0d0b"/></g>
+ <g class="hb-olho"><circle cx="38" cy="-8" r="7" fill="#fff"/><circle cx="40" cy="-8" r="4" fill="#0e0d0b"/></g>
+ <path d="M20 8 C26 14 34 14 38 8" fill="none" stroke="#0e0d0b" stroke-width="3.5" stroke-linecap="round"/>
+ <rect x="0" y="-38" width="48" height="10" rx="3" fill="#2e2b25" stroke="#0e0d0b" stroke-width="2.5"/><rect x="16" y="-46" width="16" height="10" rx="3" fill="#2e2b25" stroke="#0e0d0b" stroke-width="2.5"/>
+ <g fill="none" stroke="#0e0d0b" stroke-width="4" stroke-linecap="round"><path d="M-40 34 l-6 16 M-22 36 l0 16 M-4 32 l8 14"/></g>
+</g>
+</svg>
