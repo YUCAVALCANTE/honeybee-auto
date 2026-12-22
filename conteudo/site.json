@@ -476,8 +476,8 @@
    "arte": "p-aprendiz",
    "cor": "#8fc7a0",
    "papel": {
-    "pt": "Aprendiz · assistente administrativo",
-    "en": "Apprentice · admin assistant"
+    "pt": "Aprendiz · mamangava, assistente administrativo",
+    "en": "Apprentice · bumblebee, admin assistant"
    },
    "desc": {
     "pt": "Quer automatizar tudo, até o que nem devia existir. Os fluxos dele são o ponto de partida das missões.",
@@ -489,8 +489,8 @@
    "arte": "p-mentora",
    "cor": "#e98a6b",
    "papel": {
-    "pt": "Mentora de campo · gerente da operação",
-    "en": "Field mentor · operations manager"
+    "pt": "Mentora de campo · beija-flor, gerente da operação",
+    "en": "Field mentor · hummingbird, operations manager"
    },
    "desc": {
     "pt": "Faz a colmeia funcionar há trinta anos. Questiona cada resultado: e se cair no feriado? Quem conserta quando você sair de férias?",
