@@ -6,7 +6,7 @@
  "slogan": "Work smarter, together.",
  "num": 30,
  "linha": "Code Fauna Studio",
- "versao_css": 1,
+ "versao_css": 2,
  "esquema": "dark",
  "cores": {
   "fundo": "#1b1a17"
@@ -52,42 +52,72 @@
   },
   "linhas": [
    {
-    "t": "seg 08h",
-    "rotulo": "GATILHO",
+    "t": {
+     "pt": "seg 08h",
+     "en": "Mon 8am"
+    },
+    "rotulo": {
+     "pt": "GATILHO",
+     "en": "TRIGGER"
+    },
     "nivel": "info",
     "pt": "chegaram 6 planilhas semanais",
     "en": "6 weekly spreadsheets arrived"
    },
    {
-    "t": "seg 08h",
-    "rotulo": "REGRA",
+    "t": {
+     "pt": "seg 08h",
+     "en": "Mon 8am"
+    },
+    "rotulo": {
+     "pt": "REGRA",
+     "en": "RULE"
+    },
     "nivel": "ok",
     "pt": "colunas validadas em 5 de 6",
     "en": "columns validated in 5 of 6"
    },
    {
-    "t": "seg 08h",
-    "rotulo": "ERRO",
+    "t": {
+     "pt": "seg 08h",
+     "en": "Mon 8am"
+    },
+    "rotulo": {
+     "pt": "ERRO",
+     "en": "ERROR"
+    },
     "nivel": "alerta",
     "pt": "planilha 4 sem a coluna “total”",
     "en": "spreadsheet 4 missing the “total” column"
    },
    {
-    "t": "seg 08h",
-    "rotulo": "ALERTA",
+    "t": {
+     "pt": "seg 08h",
+     "en": "Mon 8am"
+    },
+    "rotulo": {
+     "pt": "ALERTA",
+     "en": "ALERT"
+    },
     "nivel": "info",
     "pt": "aviso enviado para a responsável",
     "en": "notice sent to the owner"
    },
    {
-    "t": "seg 08h",
+    "t": {
+     "pt": "seg 08h",
+     "en": "Mon 8am"
+    },
     "rotulo": "OK",
     "nivel": "ok",
     "pt": "12 linhas duplicadas removidas",
     "en": "12 duplicate rows removed"
    },
    {
-    "t": "mês",
+    "t": {
+     "pt": "mês",
+     "en": "month"
+    },
     "rotulo": "ROI",
     "nivel": "ok",
     "pt": "≈ 6 h poupadas por semana",
@@ -611,5 +641,14 @@
     "en": "Keyboard and visible focus, flowcharts with a text alternative, reduced motion and feedback that never relies on colour or sound alone."
    }
   }
- ]
+ ],
+ "enquanto": {
+  "slug": "squirrel-sheet",
+  "nome": "Squirrel.sheet",
+  "texto": {
+   "pt": "O Squirrel.sheet já está no ar e é gratuito: planilhas, do básico às fórmulas.",
+   "en": "Squirrel.sheet is already live and free: spreadsheets, from the basics to formulas."
+  }
+ },
+ "nivel": "Iniciante"
 }
