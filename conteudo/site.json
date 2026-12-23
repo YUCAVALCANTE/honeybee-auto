@@ -6,7 +6,7 @@
  "slogan": "Work smarter, together.",
  "num": 30,
  "linha": "Code Fauna Studio",
- "versao_css": 2,
+ "versao_css": 3,
  "esquema": "dark",
  "cores": {
   "fundo": "#1b1a17"
@@ -141,12 +141,16 @@
  },
  "jornada": {
   "titulo": {
-   "pt": "Quatro atos, da tarefa repetida à colmeia automatizada",
-   "en": "Four acts, from a repetitive task to an automated hive"
+   "pt": "O mel corre do primeiro favo ao último: siga o fluxo da colmeia",
+   "en": "Honey runs from the first comb to the last: follow the flow of the hive"
   },
   "texto": {
-   "pt": "A ordem é sugerida e um diagnóstico pode indicar por onde começar. Cada ato termina com um desafio em que você explica o seu raciocínio.",
-   "en": "The order is a suggestion and a diagnostic can point you to a starting place. Each act ends with a challenge where you explain your reasoning."
+   "pt": "As células vão se enchendo conforme você avança. A ordem é sugerida, e um diagnóstico pode indicar por onde começar. Cada favo fecha com um desafio em que você explica o seu raciocínio.",
+   "en": "The cells fill up as you move on. The order is a suggestion, and a diagnostic can point you to a starting place. Each comb closes with a challenge where you explain your reasoning."
+  },
+  "toque": {
+   "pt": "Toque numa célula do favo",
+   "en": "Tap a cell in the comb"
   }
  },
  "atos": [
@@ -208,7 +212,8 @@
    "sabe": {
     "pt": "Mapear um processo e simplificá-lo antes de automatizar.",
     "en": "Map a process and simplify it before automating."
-   }
+   },
+   "nome_pt": "Processo"
   },
   {
    "n": 2,
@@ -226,7 +231,8 @@
    "sabe": {
     "pt": "Escolher o gatilho certo e evitar disparos repetidos.",
     "en": "Choose the right trigger and avoid repeated firing."
-   }
+   },
+   "nome_pt": "Gatilho"
   },
   {
    "n": 3,
@@ -244,7 +250,8 @@
    "sabe": {
     "pt": "Encadear ações com parâmetros claros e testáveis.",
     "en": "Chain actions with clear, testable parameters."
-   }
+   },
+   "nome_pt": "Ações"
   },
   {
    "n": 4,
@@ -262,7 +269,8 @@
    "sabe": {
     "pt": "Criar regras e caminhos que cobrem os casos de exceção.",
     "en": "Create rules and branches that cover the exception cases."
-   }
+   },
+   "nome_pt": "Regras"
   },
   {
    "n": 5,
@@ -280,7 +288,8 @@
    "sabe": {
     "pt": "Mapear e transformar dados entre formatos sem perder informação.",
     "en": "Map and transform data between formats without losing information."
-   }
+   },
+   "nome_pt": "Dados"
   },
   {
    "n": 6,
@@ -298,7 +307,8 @@
    "sabe": {
     "pt": "Conectar sistemas por API e webhook com autenticação.",
     "en": "Connect systems through APIs and webhooks with authentication."
-   }
+   },
+   "nome_pt": "Conexões"
   },
   {
    "n": 7,
@@ -316,7 +326,8 @@
    "sabe": {
     "pt": "Tratar falhas com novas tentativas seguras e alertas.",
     "en": "Handle failures with safe retries and alerts."
-   }
+   },
+   "nome_pt": "Repetição"
   },
   {
    "n": 8,
@@ -334,7 +345,8 @@
    "sabe": {
     "pt": "Usar RPA quando não há API e saber por que ele é frágil.",
     "en": "Use RPA when there's no API and know why it's fragile."
-   }
+   },
+   "nome_pt": "Telas"
   },
   {
    "n": 9,
@@ -352,7 +364,8 @@
    "sabe": {
     "pt": "Comparar plataformas low-code por custo, limites e dependência.",
     "en": "Compare low-code platforms by cost, limits and lock-in."
-   }
+   },
+   "nome_pt": "Plataforma"
   },
   {
    "n": 10,
@@ -370,7 +383,8 @@
    "sabe": {
     "pt": "Pôr IA num fluxo com pontos de aprovação humana.",
     "en": "Put AI into a flow with human approval points."
-   }
+   },
+   "nome_pt": "Agentes"
   },
   {
    "n": 11,
@@ -388,7 +402,8 @@
    "sabe": {
     "pt": "Medir ganho de tempo e qualidade e calcular o retorno honestamente.",
     "en": "Measure time and quality gains and calculate the return honestly."
-   }
+   },
+   "nome_pt": "Medida"
   },
   {
    "n": 12,
@@ -406,7 +421,8 @@
    "sabe": {
     "pt": "Controlar permissões, registrar logs e documentar para manutenção.",
     "en": "Control permissions, keep logs and document for maintenance."
-   }
+   },
+   "nome_pt": "Controle"
   }
  ],
  "ciclo": [
@@ -650,5 +666,194 @@
    "en": "Squirrel.sheet is already live and free: spreadsheets, from the basics to formulas."
   }
  },
- "nivel": "Iniciante"
+ "nivel": "Iniciante",
+ "slogan_par": {
+  "pt": "Trabalhe melhor, em equipe.",
+  "en": "Work smarter, together."
+ },
+ "pergunta": {
+  "tipo": "rodadas",
+  "amigo": "p-aprendiz",
+  "nome_rodada": {
+   "pt": "Fluxo",
+   "en": "Flow"
+  },
+  "aviso": {
+   "pt": "Fluxo de segunda-feira, simulado",
+   "en": "Monday flow, simulated"
+  },
+  "convite": {
+   "pt": "O Gui automatizou as planilhas de segunda e foi tomar café. O fluxo rodou, mas o resumo saiu estranho. Conserte com ele.",
+   "en": "Gui automated the Monday spreadsheets and went for coffee. The flow ran, but the summary looks odd. Fix it with him."
+  },
+  "comeco": {
+   "pt": "Automatizar não é só fazer andar. O que acontece quando algo chega errado?",
+   "en": "Automating is not just making it move. What happens when something arrives wrong?"
+  },
+  "rodadas": [
+   {
+    "arte": "leitura-1",
+    "arte_fim": "leitura-1b",
+    "situacao": {
+     "pt": "Seis planilhas entram. A quarta, da Ana, chegou sem a coluna “Valor”. O fluxo juntou tudo mesmo assim.",
+     "en": "Six spreadsheets come in. The fourth, Ana's, arrived without the “Amount” column. The flow merged everything anyway."
+    },
+    "situacao_fim": {
+     "pt": "Agora o fluxo confere antes de juntar. A planilha com problema fica separada, e a Ana recebe o aviso.",
+     "en": "Now the flow checks before merging. The faulty spreadsheet is set aside, and Ana gets the alert."
+    },
+    "pergunta": {
+     "pt": "O que fazer com a planilha da Ana?",
+     "en": "What to do with Ana's spreadsheet?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Seguir e contar zero no lugar do valor",
+       "en": "Carry on and count zero instead"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "O resumo sai bonito e errado, e ninguém percebe. Tente outra saída.",
+       "en": "The summary looks fine and is wrong, and nobody notices. Try another way."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Parar tudo e não dizer nada",
+       "en": "Stop everything and say nothing"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Às dez, alguém descobre que não tem resumo nenhum. Tente outra saída.",
+       "en": "At ten, someone finds out there is no summary at all. Try another way."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Separar a planilha e avisar a Ana",
+       "en": "Set it aside and alert Ana"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. O erro aparece, tem dono, e as outras cinco seguem.",
+       "en": "That's it. The error shows up, has an owner, and the other five carry on."
+      }
+     }
+    ]
+   },
+   {
+    "arte": "leitura-2",
+    "arte_fim": "leitura-2b",
+    "situacao": {
+     "pt": "A internet caiu no meio, e o fluxo rodou de novo. A Ana e o Beto entraram duas vezes.",
+     "en": "The internet dropped halfway, and the flow ran again. Ana and Beto went in twice."
+    },
+    "situacao_fim": {
+     "pt": "Cada linha tem um código. Se ele já está no resumo, o fluxo pula e segue.",
+     "en": "Each row has a code. If it is already in the summary, the flow skips it and moves on."
+    },
+    "pergunta": {
+     "pt": "Como rodar de novo sem repetir?",
+     "en": "How can it run again without repeating?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Dar um código a cada linha e pular os que já entraram",
+       "en": "Give each row a code and skip the ones already in"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. Rodar uma, duas ou dez vezes dá o mesmo resultado. O nome disso é idempotência.",
+       "en": "That's it. Running once, twice or ten times gives the same result. This is called idempotency."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Proibir o fluxo de tentar de novo",
+       "en": "Forbid the flow from trying again"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Aí qualquer queda de internet deixa o resumo pela metade. Tente outra saída.",
+       "en": "Then any internet drop leaves the summary half done. Try another way."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Pedir para o Gui apagar as repetidas à mão",
+       "en": "Ask Gui to delete the repeats by hand"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "O trabalho repetido voltou, agora escondido. Tente outra saída.",
+       "en": "The repetitive work is back, now hidden. Try another way."
+      }
+     }
+    ]
+   },
+   {
+    "arte": "leitura-3",
+    "arte_fim": "leitura-3b",
+    "situacao": {
+     "pt": "O Gui levou 28 horas para montar o fluxo. Ele poupa 3 horas e meia por semana.",
+     "en": "Gui took 28 hours to build the flow. It saves 3 and a half hours a week."
+    },
+    "situacao_fim": {
+     "pt": "Da nona semana em diante, o tempo é ganho. Se der manutenção, ela entra na conta.",
+     "en": "From the ninth week on, the time is a gain. If it needs maintenance, that goes into the maths."
+    },
+    "pergunta": {
+     "pt": "Quando o tempo gasto se paga?",
+     "en": "When is the time spent paid back?"
+    },
+    "opcoes": [
+     {
+      "texto": {
+       "pt": "Já na primeira semana",
+       "en": "In the very first week"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Na primeira semana voltaram 3 horas e meia. Ainda faltam 24 e meia. Faça a conta outra vez.",
+       "en": "In the first week you got 3 and a half hours back. There are 24 and a half to go. Do the maths again."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Em 8 semanas",
+       "en": "In 8 weeks"
+      },
+      "certa": true,
+      "porque": {
+       "pt": "Isso. 28 dividido por 3,5 dá 8.",
+       "en": "That's it. 28 divided by 3.5 is 8."
+      }
+     },
+     {
+      "texto": {
+       "pt": "Nunca, porque 28 é maior que 3,5",
+       "en": "Never, because 28 is more than 3.5"
+      },
+      "certa": false,
+      "porque": {
+       "pt": "Ele poupa de novo a cada semana. Some as semanas. Faça a conta outra vez.",
+       "en": "It saves again every week. Add the weeks up. Do the maths again."
+      }
+     }
+    ]
+   }
+  ],
+  "fim": {
+   "titulo": {
+    "pt": "Segunda-feira tranquila",
+    "en": "A calm Monday"
+   },
+   "texto": {
+    "pt": "O fluxo confere, avisa e pode rodar de novo sem medo. E quando o Gui sair de férias, quem conserta? No jogo, a Dona Neide vai perguntar.",
+    "en": "The flow checks, alerts and can run again without fear. And when Gui goes on holiday, who fixes it? In the game, Dona Neide will ask."
+   }
+  }
+ }
 }
