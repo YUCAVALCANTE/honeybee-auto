@@ -17,7 +17,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 40; pointer-event
 .marca { color: var(--grafite); }
 .lang { border-color: var(--grafite); background: #f2e7c9cc; } .lang button, .lang a, .lang span { color: var(--grafite); } .lang [aria-pressed=true], .lang [aria-current] { background: var(--mel2); color: var(--grafite); }
 .topo :focus-visible, .foco-topo :focus-visible { outline-color: var(--grafite); box-shadow: 0 0 0 5px var(--mel2); }
-.rodape { background: var(--madeira-clara) url(../img/regua.webp) 0 0 / auto 64px repeat; color: var(--tinta); box-shadow: none; border-top: 4px solid var(--grafite); margin-top: 0; padding-bottom: calc(2rem + 12px); }
+.rodape { background: url(../img/regua.webp) 0 0 / auto 40px repeat-x, var(--madeira-clara) url(../img/tabua.webp) 0 0 / 512px 128px repeat; padding-top: calc(40px + 1.1rem); color: var(--tinta); box-shadow: none; border-top: 4px solid var(--grafite); margin-top: 0; padding-bottom: calc(2rem + 12px); }
 .rodape a { color: var(--tinta); font-weight: 700; }
 /* celular: o topo cabe inteiro (o "Entrar" nunca é cortado) */
 @media (max-width: 620px) {
@@ -389,7 +389,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 40; pointer-event
   .capa-favo h1 img { width: min(400px, 100%); margin: 0 auto; }
 }
 /* ementa: as outras faixas no mesmo material (nada de faixa preta) */
-.prova { background: var(--madeira-clara) url(../img/regua.webp) 0 0 / auto 64px; color: var(--tinta); box-shadow: none; border-block: 4px solid var(--grafite); }
+.prova { background: var(--madeira-clara) url(../img/tabua.webp) 0 0 / 512px 128px; color: var(--tinta); box-shadow: none; border-block: 4px solid var(--grafite); }
 .prova h2, .prova p, .prova label { color: var(--tinta); }
 .prova .pv-barra { background: #f8f0dc; box-shadow: none; border: 3px solid var(--grafite); }
 .prova .pv-barra i { background: var(--mel); }

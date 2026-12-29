@@ -307,11 +307,22 @@ def realeira(out):
     q.risco(aberto([(80, 120), (90, 190), (84, 250)]), 4, c="#fff7e0", op=.8)
     q.acabar(); Image.fromarray(q.imagem(alfa_de(q)), "RGBA").save(out/"realeira.webp", quality=88, method=6)
 
+def tabua(out):
+    """tábua de madeira sem marcas de régua (512 x 128), repete nos dois sentidos: fundo das faixas altas, como o rodapé.
+    A régua (regua.webp) tem as bordas grafite e as marcas a cada 64 px; repetida na vertical, cortava o texto."""
+    clara = mistura("madeira", "crua", .42)
+    q = Quadro(560, 128, 2, semente=37, fundo=clara)
+    rg = np.random.default_rng(8)
+    for y in (9, 23, 31, 52, 67, 81, 98, 113):
+        pts = [(x, y + 1.6*math.sin(x/90 + y) + rg.uniform(-.4, .4)) for x in range(-10, 580, 40)]
+        q.risco(aberto(pts), rg.uniform(.9, 1.4), c=mistura("madeira", "crua", .22), op=.55)
+    q.acabar(); Image.fromarray(emenda(q.imagem()[..., :3], 48), "RGB").save(out/"tabua.webp", quality=88, method=6)
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     import time
     for nome, f in (("honey", honey_figuras), ("bichos", bichos_figuras), ("retratos", retratos), ("projeto", projeto), ("parede", parede),
-                    ("pecas", pecas_ui), ("cena", cena_ui), ("realeira", realeira), ("marcas", marcas), ("selos", selos), ("og", og), ("icones", icones)):
+                    ("pecas", pecas_ui), ("cena", cena_ui), ("tabua", tabua), ("realeira", realeira), ("marcas", marcas), ("selos", selos), ("og", og), ("icones", icones)):
         if faz(nome):
             t = time.time(); f(OUT); print(f"{nome}: {time.time() - t:.0f}s")
             if nome in ("pecas", "cena"):                                   # as peças recém-feitas ganham a cera translúcida

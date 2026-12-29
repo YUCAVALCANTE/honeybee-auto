@@ -7,7 +7,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 C = json.loads((RAIZ / "conteudo/jogo.json").read_text(encoding="utf-8"))
 SITE = json.loads((RAIZ / "conteudo/site.json").read_text(encoding="utf-8"))
 S = SITE["mundos"]
-V = 3  # versão do CSS: suba ao mudar css/
+V = 4  # versão do CSS: suba ao mudar css/
 URL = "https://yucavalcante.com/honeybee-auto/"
 HORAS = 14
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; "
