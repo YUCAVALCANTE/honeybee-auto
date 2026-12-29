@@ -1,0 +1,503 @@
+/* Honeybee.auto: a colmeia como lugar. Tudo acontece dentro de uma cena emoldurada, no material da amostra aprovada:
+   moldura de madeira, caixa de colmeia com tampa e pés, favo de cera clara dentro, chão de capim embaixo.
+   O topo e a barra de baixo são réguas de madeira da moldura; texto em grafite sobre madeira clara (contraste AA).
+   Peças de imagem: img/moldura.webp, regua.webp, telhado.webp, pe.webp, chao.webp, caixa.webp, favo-claro.webp,
+   placa-op*.webp, balao.webp, etiqueta.webp (feitas por ferramentas/arte/montar.py, grupo "cena"). */
+:root { --racha-placa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 60' preserveAspectRatio='none'%3E%3Cpath d='M0 30l14-4 9 9 15-12 10 6 13-8 12 10 16-5 10 7 15-3M38 23l4-15 9-6M71 22l6 12-3 14M98 30l7-18' fill='none' stroke='%23fbf5e4' stroke-width='5' stroke-linejoin='round' stroke-linecap='round' transform='translate(1.5 1.5)'/%3E%3Cpath d='M0 30l14-4 9 9 15-12 10 6 13-8 12 10 16-5 10 7 15-3M38 23l4-15 9-6M71 22l6 12-3 14M98 30l7-18' fill='none' stroke='%232a2725' stroke-width='3.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E");
+  --madeira-clara: #d0b38b; --grafite: #2a2725; --crua: #f2e7c9; --mel: #dc9a30; --mel2: #efc56c; --mel3: #b8701e;
+  --hex-racha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 52'%3E%3Cpolygon points='24,2.5 45.5,14.5 45.5,37.5 24,49.5 2.5,37.5 2.5,14.5' fill='%23e9c98a' stroke='%232a2725' stroke-width='3.4' stroke-linejoin='round'/%3E%3Cpolygon points='26,3 45.5,14.5 45.5,37.5 30,46 27,39 33,31 25,24 30,16' fill='%23d9b26a'/%3E%3Cpath d='M26 3l4 13-5 8 8 7-6 8 3 7M25 24l-11 3-6 9M33 31l9-2' fill='none' stroke='%23fbf5e4' stroke-width='4.6' stroke-linejoin='round' stroke-linecap='round' transform='translate(1 1)'/%3E%3Cpath d='M26 3l4 13-5 8 8 7-6 8 3 7M25 24l-11 3-6 9M33 31l9-2' fill='none' stroke='%232a2725' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E");
+  --gota: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'%3E%3Cpath d='M50 6C62 30 92 56 92 78a42 42 0 0 1-84 0C8 56 38 30 50 6z' fill='%23dc9a30' stroke='%232a2725' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M28 70c0-10 6-20 12-28' fill='none' stroke='%23f6e3b0' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E"); }
+
+body { background: #f3e9ce; }
+/* ---------- a moldura em volta da tela e as réguas (topo e rodapé) ---------- */
+body::after { content: ''; position: fixed; inset: 0; z-index: 40; pointer-events: none; border: 12px solid #0000; border-image: url(../img/moldura.webp) 72 / 12px; }
+.topo, .foco-topo { background: var(--madeira-clara) url(../img/regua.webp) 0 0 / auto 100% repeat-x; box-shadow: none; border-bottom: 4px solid var(--grafite); color: var(--tinta); }
+.topo-in { padding-inline: calc(12px + clamp(.4rem, 2vw, 1.2rem)); }
+.voltar-cf, .topo .botao-icone, .topo .conta-btn, .topo-acoes > button, .foco-fechar, .foco-barra, .fb-rot { color: var(--grafite); }
+.marca { color: var(--grafite); }
+.lang { border-color: var(--grafite); background: #f2e7c9cc; } .lang button, .lang a, .lang span { color: var(--grafite); } .lang [aria-pressed=true], .lang [aria-current] { background: var(--mel2); color: var(--grafite); }
+.topo :focus-visible, .foco-topo :focus-visible { outline-color: var(--grafite); box-shadow: 0 0 0 5px var(--mel2); }
+.rodape { background: var(--madeira-clara) url(../img/regua.webp) 0 0 / auto 64px repeat; color: var(--tinta); box-shadow: none; border-top: 4px solid var(--grafite); margin-top: 0; padding-bottom: calc(2rem + 12px); }
+.rodape a { color: var(--tinta); font-weight: 700; }
+/* celular: o topo cabe inteiro (o "Entrar" nunca é cortado) */
+@media (max-width: 620px) {
+  .topo-in { padding-inline: 14px; gap: .2rem; } .marca { font-size: 1.12rem; padding: 0 .1rem; min-height: 44px; display: inline-flex; align-items: center; }
+  .topo .conta-btn { min-width: 44px; padding: 0 .1rem; } .topo .conta-btn .cb-tx { font-size: .74rem; line-height: 1; }
+  .lang button, .lang a, .lang span { min-width: 32px; padding-inline: .3rem; }
+  body::after { border-width: 6px; border-image-width: 6px; }
+}
+@media (max-width: 359px) { .topo .conta-btn .cb-tx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+
+/* ---------- peças de cena que se repetem: telhado, pés, chão ---------- */
+.chao { height: 96px; background: url(../img/chao.webp) 0 100% / 560px 96px repeat-x; }
+
+/* ---------- tela focada: uma cena só ---------- */
+.em-foco { overflow: hidden; }
+.foco { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: #f3e9ce; }
+.foco-topo { position: relative; flex: none; min-height: 62px; padding: .3rem calc(12px + clamp(.4rem, 2vw, 1.2rem)); padding-top: calc(.3rem + 12px); }
+.foco-topo .marca { color: var(--grafite); }
+.fb-rot, .fb-palavra { color: var(--grafite); font-weight: 700; }
+.fb-passo { color: var(--grafite); }
+.por-passos .fb-trilho::before { background: var(--mel3); }
+/* uma coluna só: tudo dentro da colmeia (nada de coluna ao lado). O alto do palco deixa lugar para a Honeybee pousada no telhado */
+.palco { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; max-width: none; margin: 0; display: block; padding: 152px calc(12px + clamp(.6rem, 3vw, 2.6rem)) 0; scroll-padding: 1rem; }
+.palco > .chao { margin: -34px calc(-12px - clamp(.6rem, 3vw, 2.6rem)) 0; position: relative; z-index: 0; }
+/* a caixa da colmeia: tampa de duas águas, paredes de tábua (nove fatias), favo claro dentro, dois pés até o chão */
+.colmeia { position: relative; z-index: 1; margin: 0 auto 70px; width: 100%; max-width: 1120px; }
+.colmeia::before { content: ''; position: absolute; left: -26px; right: -26px; top: -66px; height: 72px; border-style: solid; border-width: 0 90px; border-color: #0000; border-image: url(../img/telhado.webp) 0 120 fill / 0 90px; pointer-events: none; }
+.colmeia::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 8px); height: 72px; background: url(../img/pe.webp) 9% 0 / 45px 72px no-repeat, url(../img/pe.webp) 91% 0 / 45px 72px no-repeat; pointer-events: none; }
+.caderno { position: relative; background: url(../img/favo-claro.webp) 0 0 / 300px; background-clip: padding-box; border: 30px solid #0000; border-image: url(../img/caixa.webp) 46 / 36px; border-radius: 0; box-shadow: none;
+  padding: clamp(1rem, 2.4vw, 1.8rem) clamp(1rem, 2.6vw, 2rem) clamp(1.2rem, 2.6vw, 2rem); margin: 0; min-height: 0; }
+.caderno::before, .caderno::after { display: none; }
+.foco-corpo h1 { text-shadow: 0 1px 0 #fff8e6; }
+.foco-corpo .kicker { color: #6a2a0c; }
+.foco-corpo .sub, .foco-corpo .small { color: #463c34; }
+/* a Honeybee e o que ela diz: de pé na cena, ao lado da colmeia; o balão de cera com o rabicho tocando nela */
+/* a cabeceira, dentro da colmeia: as palavras novas penduradas no telhado (à esquerda) e o balão da Honeybee (à direita);
+   a Honeybee fica pousada no telhado, em cima do balão, com o rabicho do balão subindo até ela */
+.cabeceira { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .8rem 1.6rem; margin: 0 0 1.2rem; }
+.cabeceira:empty { display: none; }
+.guia { order: 2; flex: 0 1 440px; margin-left: auto; display: block; position: static; }
+.guia-fala { display: block; width: 100%; }
+.guia-ret { display: none; }
+.balao { position: relative; background: none; color: var(--tinta); border: 18px solid #0000; border-image: url(../img/balao.webp) 40 fill / 26px; border-radius: 0; box-shadow: none; padding: .1rem .35rem .2rem; font-weight: 700; line-height: 1.4; min-height: 0; margin: 0; }
+.balao p { margin: 0; }
+.balao::before, .balao::after { content: ''; position: absolute; bottom: calc(100% + 12px); right: 44px; width: 30px; height: 44px; background: var(--grafite); clip-path: polygon(0 100%, 100% 100%, 70% 0); display: block; border: 0; top: auto; left: auto; }
+.balao::after { bottom: calc(100% + 10px); right: 50px; width: 19px; height: 34px; background: #fbf5e4; }
+.guia .balao::before, .guia .balao::after, .guia[data-humor] .balao::after { top: auto; left: auto; }
+.guia .balao::after, .guia[data-humor] .balao::after { height: 34px !important; }
+.honey-vivo.no-palco { position: absolute; z-index: 3; right: 70px; top: -156px; width: 132px; margin: 0; }
+/* no computador o balão flutua à direita e o título corre ao lado dele (sem faixa vazia) */
+@media (min-width: 1021px) {
+  .cabeceira { display: block; margin: 0; }
+  .cabeceira .guia { float: right; width: min(440px, 44%); margin: 0 0 1rem 1.6rem; }
+  .cabeceira .palavras { display: block; margin-bottom: 1rem; }
+  .cabeceira .palavras:not([open]) { display: inline-block; }
+  .foco-corpo > .cena-topo, .foco-corpo:not(:has(> .cena-topo)) > h1 { clear: right; }
+}
+/* as poses: cada humor é um desenho próprio (nunca um carimbo só) */
+.honey-vivo .ev-feliz, .honey-vivo .ev-comemora { background: url(../img/honey-comemora.webp) 50% 50% / contain no-repeat; animation: none; }
+.honey-vivo .ev-preocupa { background: url(../img/honey-preocupa.webp) 50% 50% / contain no-repeat; animation: none; }
+.honey-vivo .ev-pensa { background: url(../img/honey-pensa.webp) 50% 50% / contain no-repeat; animation: none; }
+.honey-vivo .ev-aponta { background: url(../img/honey-aponta.webp) 50% 50% / contain no-repeat; animation: none; }
+.honey-vivo .ev-voa { background: url(../img/honey-voa.webp) 50% 50% / contain no-repeat; animation: voa 2.4s ease-in-out infinite; }
+.honey-vivo.feliz .ev-feliz.ev-feliz { background: url(../img/honey-feliz-tira.webp?v=3) 0 0 / 100% 1000%; animation: nada 1.6s steps(10, jump-none) infinite; }
+.no-palco.feliz .ev-feliz { background: url(../img/honey-comemora.webp) 50% 50% / contain no-repeat !important; animation: pula 1.2s ease-in-out 2 !important; }
+.honey-vivo .ev-normal { background-image: url(../img/honey-normal-tira.webp?v=3); }
+.honey-vivo:is(.feliz, .preocupa, .pensa, .aponta, .voa, .comemora) .ev-normal { opacity: 0; }
+.honey-vivo.feliz .ev-feliz, .honey-vivo.preocupa .ev-preocupa, .honey-vivo.pensa .ev-pensa, .honey-vivo.aponta .ev-aponta, .honey-vivo.voa .ev-voa, .honey-vivo.comemora .ev-comemora { opacity: 1; }
+@keyframes voa { 50% { transform: translateY(-8px); } }
+@keyframes pula { 40% { transform: translateY(-14px); } }
+/* palavras novas: etiquetas de cera penduradas por fio num galho preso à colmeia */
+/* palavras novas: a placa e as etiquetas de cera penduradas por fio no telhado da colmeia */
+.palavras { order: 1; flex: 1 1 300px; border: 0; padding: 0; position: relative; margin-top: calc(-1 * clamp(1rem, 2.4vw, 1.8rem)); }
+.palavras summary { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin: 30px 0 0; padding: .1rem .8rem .2rem; font: 700 1.02rem/1.2 var(--tit); color: var(--tinta); background: var(--madeira-clara) url(../img/regua.webp) 0 0 / auto 100%; border: 3px solid var(--grafite); list-style: none; position: relative; cursor: pointer; }
+.palavras summary::-webkit-details-marker { display: none; }
+.palavras summary::before { content: ''; width: 0; height: 0; border: 6px solid #0000; border-left: 9px solid var(--grafite); transition: transform .2s; }
+.palavras[open] summary::before { transform: rotate(90deg) translateX(3px); }
+.palavras summary::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: calc(100% + 3px); height: 66px; border-inline: 3px solid var(--grafite); pointer-events: none; }
+.palavras dl { margin: 0; display: flex; flex-wrap: wrap; gap: 26px 14px; padding-top: 22px; }
+.palavras dl > div { position: relative; flex: 1 1 210px; max-width: 300px; border: 14px solid #0000; border-image: url(../img/etiqueta.webp) 40 fill / 22px; padding: .1rem .3rem .2rem; transform-origin: 50% -20px; animation: balanca 3s ease-in-out 1; }
+.palavras dl > div:nth-child(2) { animation-delay: .3s; } .palavras dl > div:nth-child(3) { animation-delay: .6s; }
+.palavras dl > div::before { content: ''; position: absolute; left: calc(50% - 1.5px); bottom: calc(100% + 14px); width: 3px; height: 26px; background: var(--grafite); }
+.palavras dl > div::after { content: ''; position: absolute; left: calc(50% - 6px); top: -8px; width: 12px; height: 12px; border-radius: 50%; background: var(--grafite); box-shadow: 0 0 0 3px var(--mel2); }
+@keyframes balanca { 30% { transform: rotate(1.6deg); } 60% { transform: rotate(-1.2deg); } }
+.palavras dt { font: 700 1.02rem/1.25 var(--tit); color: #6a2a0c; margin: .2rem 0 .1rem; }
+.palavras dd { margin: 0; font-size: .95rem; line-height: 1.42; color: var(--tinta); }
+/* a barra de baixo: régua de madeira, dentro do fluxo (não cobre nada) */
+.piso { position: relative; inset: auto; flex: none; z-index: 15; background: var(--madeira-clara) url(../img/regua.webp) 0 0 / auto 100% repeat-x; box-shadow: none; border-top: 4px solid var(--grafite); padding-bottom: 12px; }
+.piso-dentro { padding-inline: calc(12px + clamp(.6rem, 2vw, 1.4rem)); }
+
+/* falas: o bicho inteiro de pé e o balão de cera com o rabicho tocando nele (nada de caixa preta) */
+.fala { grid-template-columns: 150px minmax(0, 1fr); gap: 1.4rem; align-items: end; margin: 1.2rem 0; }
+.fala-ret, .fala-fig { width: 150px; height: auto; align-self: end; }
+.fala-honey .fala-fig { width: 170px; margin-left: -10px; }
+.fala-jade .fala-fig { width: 120px; justify-self: center; }
+.fala-papel { position: relative; background: none; color: var(--tinta); border: 18px solid #0000; border-image: url(../img/balao.webp) 40 fill / 26px; border-radius: 0; box-shadow: none; padding: .1rem .4rem .2rem; align-self: center; }
+.fala-papel::before, .fala-papel::after { content: ''; position: absolute; top: auto; bottom: 8px; left: -48px; width: 44px; height: 30px; background: var(--grafite); clip-path: polygon(100% 0, 100% 100%, 0 70%); display: block; border: 0; }
+.fala-papel::after { left: -36px; bottom: 13px; width: 38px; height: 19px; background: #fbf5e4; }
+.fala-quem { color: #6a2a0c; font: 700 1.05rem/1.2 var(--tit); margin: 0 0 .15rem; }
+.fala-papel p { color: var(--tinta); }
+@media (max-width: 620px) {
+  .fala { grid-template-columns: 84px minmax(0, 1fr); gap: 1rem; }
+  .fala-ret, .fala-fig, .fala-honey .fala-fig { width: 84px; margin: 0; } .fala-jade .fala-fig { width: 70px; }
+  .fala-papel::before { left: -30px; width: 28px; height: 22px; } .fala-papel::after { left: -22px; width: 24px; height: 13px; }
+}
+
+/* ---------- a pergunta: o favo "?" liga por canais de mel às células A, B, C; as respostas são placas de cera ---------- */
+.fichas-cena { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: clamp(1.6rem, 4vw, 3.6rem); align-items: center; margin: 1.4rem 0 1.2rem; }
+.fc-canais { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 0; }
+.fc-canais path { fill: none; stroke-linecap: round; }
+.fc-borda { stroke: #c79e5c; stroke-width: 22; } .fc-sulco { stroke: #f8f0dc; stroke-width: 13; } .fc-mel { stroke: #0000; stroke-width: 8; }
+.fc-borda.cheio { stroke: var(--mel3); } .fc-mel.cheio { stroke: var(--mel); }
+.fc-sulco, .fc-mel { transform: translate(3px, -2px); }
+.fc-q { position: relative; z-index: 1; grid-column: 1; grid-row: 1; justify-self: center; display: grid; place-items: center; width: 104px; height: 114px; background: var(--hex-grafite) 0 0 / 100% 100%; }
+.fc-q b { font: 700 3.4rem/1 var(--tit); color: var(--crua); margin-top: -4px; }
+.fichas-cena .fichas { position: relative; z-index: 1; grid-column: 2; grid-row: 1; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.fichas-cena .fichas::before, .fichas-cena .ficha::before { display: none; }
+.fichas-cena .ficha { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 0; min-height: 60px; padding: 0; margin: 0; border: 0; border-image: none; background: none; box-shadow: none; cursor: pointer; transform: none; }
+.fichas-cena .ficha:hover { transform: none; } .fichas-cena .ficha:hover .ft { transform: translateX(3px); }
+.fichas-cena .ficha .l { position: relative; z-index: 2; width: 56px; height: 62px; display: grid; place-items: center; border-radius: 0; background: var(--hex-crua) 0 0 / 100% 100%; color: var(--grafite); box-shadow: none; }
+.fichas-cena .ficha .l b { font: 700 1.35rem/1 var(--tit); }
+.fichas-cena .ficha .ft { display: flex; align-items: center; min-height: 62px; margin-left: -8px; padding: .2rem .5rem .25rem; border: solid #0000; border-width: 12px 14px 12px 34px; border-image: url(../img/placa-op.webp) 26 26 26 54 fill / 12px 14px 12px 34px; font-weight: 700; line-height: 1.35; color: var(--tinta); transition: transform .15s; }
+.fichas-cena .ficha .marc { display: none; }
+.fichas-cena .ficha:has(input:checked) .ft { border-image-source: url(../img/placa-op-sel.webp); }
+.fichas-cena .ficha:has(input:checked) .l { background-image: var(--hex-tampa); }
+.fichas-cena .ficha:has(input:focus-visible) .ft { outline: 3px solid var(--grafite); outline-offset: 2px; box-shadow: 0 0 0 7px var(--mel2); }
+.fichas-cena .ficha.certa .l { background-image: var(--hex-mel); } .fichas-cena .ficha.certa .ft { border-image-source: url(../img/placa-op-certa.webp); }
+/* errou: a célula escolhida racha e pinga mel */
+.fichas-cena .ficha.errada .l { background-image: var(--hex-racha); }
+.fichas-cena .ficha.errada .l::after { content: ''; position: absolute; left: 40%; top: 86%; width: 14px; height: 20px; background: var(--mel); border: 2px solid var(--grafite); border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%; animation: pinga 1.8s ease-in infinite; }
+.fichas-cena .ficha.errada .ft { border-image-source: url(../img/placa-op-errada.webp); position: relative; }
+/* a rachadura desenhada: sai da célula escolhida e corre pela placa de cera */
+.fichas-cena .ficha.errada .ft::before { content: ''; position: absolute; left: -34px; top: -10px; bottom: -10px; width: 46px; background: var(--racha-placa) 0 50% / 100% 100% no-repeat; pointer-events: none; animation: racha .5s ease-out; }
+@keyframes racha { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes pinga { 0% { transform: translateY(-6px) scale(.5); opacity: 0; } 20% { opacity: 1; } 80% { transform: translateY(16px) scale(1); opacity: 1; } 100% { transform: translateY(24px); opacity: 0; } }
+.fichas-cena:has(.errada) .fc-q { background-image: var(--hex-grafite); }
+@media (max-width: 700px) {
+  .fichas-cena { grid-template-columns: minmax(0, 1fr); row-gap: 1rem; }
+  .fc-q { grid-row: 1; grid-column: 1; justify-self: start; width: 64px; height: 70px; margin-left: 0; } .fc-q b { font-size: 2.2rem; }
+  .fichas-cena .fichas { grid-row: 2; grid-column: 1; padding-left: 0; }
+  .fichas-cena .ficha { grid-template-columns: 48px minmax(0, 1fr); } .fichas-cena .ficha .l { width: 48px; height: 53px; margin-left: 8px; } .fichas-cena .ficha .ft { border-left-width: 28px; border-image-width: 12px 12px 12px 28px; }
+}
+/* certeza: plaquinhas de cera */
+.certeza legend { font-weight: 700; color: var(--tinta); }
+
+/* ---------- o retorno: balão de cera dentro da colmeia, logo abaixo da resposta, com a Honeybee ao lado (na pose do momento) ---------- */
+.foco .retorno { position: relative; z-index: 2; margin: 1.6rem 0 .8rem 150px; max-width: 46rem; border: solid #0000; border-width: 18px 22px 20px; border-image: url(../img/painel.webp) 48 fill / 36px; background: none; color: var(--tinta); padding: 0 .3rem .2rem; box-shadow: none; animation: sobe .3s ease-out; }
+.foco .retorno[hidden] { display: none; }
+.foco .retorno::before { content: ''; position: absolute; left: -176px; bottom: -14px; width: 150px; aspect-ratio: 600 / 450; background: url(../img/honey-pensa.webp) 50% 50% / contain no-repeat; }
+.foco .retorno.ok::before { background-image: url(../img/honey-comemora.webp); }
+.foco .retorno.nao::before { background-image: url(../img/honey-preocupa.webp); }
+.foco .retorno::after { content: ''; position: absolute; left: -44px; bottom: 18px; width: 30px; height: 26px; background: var(--grafite); clip-path: polygon(100% 0, 100% 100%, 0 60%); }
+.retorno-tit { display: flex; align-items: center; gap: .6rem; font: 700 1.3rem/1.2 var(--tit); color: var(--tinta); margin: .2rem 0 .4rem; }
+.retorno-tit::before { content: ''; flex: none; width: 38px; height: 41px; background: var(--hex-crua) 0 0 / 100% 100%; }
+.retorno.ok .retorno-tit::before { background-image: var(--hex-mel); }
+.retorno.nao .retorno-tit::before { background-image: var(--hex-racha); }
+.retorno.nao, .retorno.ok, .retorno.aviso { background: none; border-color: #0000; color: var(--tinta); }
+.retorno .retorno-dica { margin: .5rem 0; }
+@keyframes sobe { from { transform: translateY(24px); opacity: 0; } }
+@media (max-width: 700px) {
+  /* no celular a Honeybee pousa em cima do balão do retorno, que ocupa a largura toda */
+  .foco .retorno { margin: 92px 0 .8rem; border-width: 14px 16px 16px; border-image-width: 28px; }
+  .foco .retorno::before { left: 4px; top: -98px; bottom: auto; width: 124px; }
+  .foco .retorno::after { display: none; }
+}
+
+/* ---------- fim: a célula se enche de mel; cheia, o mel escorre para a próxima e a turma comemora ---------- */
+.palco:has(.fim) .cabeceira { display: none; }
+.palco:has(.fim) { padding-top: 5.2rem; }
+.fim { position: relative; text-align: center; }
+.fim .fim-cena { position: relative; width: min(100%, 680px, max(300px, calc((100dvh - 520px) * 1.75))); margin: 0 auto .4rem; padding: 0 0 0 0; }
+.fim-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fim-aro { fill: #e6cf98; stroke: var(--grafite); stroke-width: 6; stroke-linejoin: round; }
+.fim-cera { fill: #f8f0dc; }
+.fim-borda { fill: none; stroke: var(--grafite); stroke-width: 5; stroke-linejoin: round; }
+.fim-motivo { opacity: .9; }
+.fim-mel rect { fill: var(--mel); opacity: .86; }
+.fim-onda { fill: none; stroke: var(--mel3); stroke-width: 5; stroke-linecap: round; }
+.fim-mel { animation: enche 2.6s cubic-bezier(.3, .7, .4, 1) both; }
+@keyframes enche { from { transform: translateY(var(--de)); } }
+.fim-sulco-b, .fim-sulco, .fim-corre { fill: none; stroke-linecap: round; }
+.fim-sulco-b { stroke: var(--grafite); stroke-width: 24; } .fim-sulco { stroke: #f8f0dc; stroke-width: 15; }
+.fim-corre { stroke: var(--mel); stroke-width: 10; stroke-dasharray: 320; animation: corre 1.2s 1.9s ease-in both; }
+@keyframes corre { from { stroke-dashoffset: 320; } }
+.fim-mel2 { fill: var(--mel); animation: sobe2 .9s 2.7s ease-out both; }
+@keyframes sobe2 { from { transform: translateY(60px); } }
+.fim-gota { fill: var(--mel); stroke: var(--grafite); stroke-width: 2.5; animation: pinga 1.8s 2.6s ease-in infinite; }
+.fim-bicho { position: absolute; height: auto; pointer-events: none; }
+.fim-honey { left: 49%; bottom: -9%; width: 25%; animation: pula 1.4s ease-in-out 3; }
+.fim-gui { left: 72%; top: 18%; width: 22%; animation: pula 1.6s .3s ease-in-out 3; }
+.fim-neide { left: 36%; top: -12%; width: 25%; }
+.fim-jade { left: 4%; top: 2%; width: 19%; animation: pula 1.2s .6s ease-in-out 3; }
+.fim:not(.fim-mundo) .fim-honey { left: auto; right: 4%; bottom: 6%; width: 36%; }
+/* o XP: uma gota de cera de mel logo abaixo da cena, ao lado do título; nunca em cima do favo */
+.fim .fim-xp { position: relative; z-index: 3; width: 92px; height: 110px; margin: -.6rem auto -.2rem; padding: 26px 0 0; display: grid; place-items: center; background: var(--gota) 0 0 / 100% 100% no-repeat; border: 0; font: 700 1.12rem/1.05 var(--tit); color: var(--tinta); text-align: center; }
+.fim .fim-xp span { font-size: .74rem; padding: 0 .9rem; }
+.xp-conta { font-size: .92rem; color: #463c34; max-width: 40rem; margin-inline: auto; }
+.fim h1 { margin-top: .2rem; }
+@media (max-width: 700px) { .fim .fim-xp { width: 76px; height: 92px; font-size: .96rem; padding-top: 22px; } }
+
+/* ---------- celular e tablet: a mesma cena, mais estreita; a Honeybee continua pousada no telhado e rola junto ---------- */
+@media (max-width: 1020px) {
+  .palco { padding: 128px calc(6px + .7rem) 0; }
+  .palco > .chao { margin: -40px calc(-6px - .7rem) 0; }
+  .palco > .colmeia { margin: 0 0 64px; }
+  .colmeia::before { left: -12px; right: -12px; top: -54px; height: 58px; border-width: 0 72px; border-image-width: 0 72px; }
+  .caderno { border-width: 18px; border-image-width: 24px; padding: 1rem .8rem 1.2rem; }
+  .honey-vivo.no-palco { right: 46px; top: -114px; width: 118px; }
+  .guia { flex-basis: 100%; order: 2; }
+  .cabeceira:has(.palavras:not([open])) { padding-top: 40px; }
+  .palavras:not([open]) { position: absolute; z-index: 2; top: -14px; left: 4px; margin: 0; }
+  .palavras:not([open]) summary { margin: 0; } .palavras:not([open]) summary::after { height: 26px; }
+  .palavras summary { white-space: nowrap; }
+  .cabeceira:has(.palavras:not([open])) .guia .balao::before { height: 78px; width: 40px; right: 38px; } .cabeceira:has(.palavras:not([open])) .guia .balao::after { height: 68px !important; width: 27px; right: 45px; }
+  .fala { align-items: start; } .fala-papel, .fala-fig, .fala-ret { align-self: start; }
+  .fala-papel::before { bottom: auto; top: 20px; } .fala-papel::after { bottom: auto; top: 24px; }
+  .cena-topo { float: right; width: 96px; margin: 0 0 .4rem .8rem; }
+  .palavras { flex: 0 0 auto; max-width: calc(100% - 120px); } .palavras[open] { max-width: none; flex-basis: 100%; }
+  .balao { border-width: 12px 14px; border-image-width: 20px; font-size: .95rem; line-height: 1.35; padding: 0 .2rem; }
+  .balao::before { right: 40px; } .balao::after { right: 46px; }
+  .palavras { margin-top: -1rem; } .palavras summary { margin-top: 18px; } .palavras summary::after { height: 46px; }
+  .palavras dl > div { max-width: none; }
+  .palco:has(.fim) { padding-top: 4.6rem; }
+}
+@media (max-width: 420px) { .foco-topo .marca { display: none; } }
+
+/* ---------- a bancada: objetos da colmeia ---------- */
+.bancada { gap: 1.6rem; }
+.bn-papel { background: none; }
+.bn-tit { font: 700 1.15rem/1.25 var(--tit); color: var(--tinta); }
+.bn-nota { font-size: .95rem; color: #463c34; }
+/* liga e desliga: chave de madeira */
+.bn-liga input { accent-color: var(--mel3); }
+/* passos do fluxo ligados por canais de mel (sulco claro; cheio quando o mel corre) */
+.fv-passos li + li::before { top: 17px; height: 18px; background: #f8f0dc; border: 0; border-block: 4px solid #c79e5c; box-shadow: none; }
+.fv-passos.corre li + li::before { background: var(--mel); border-color: var(--mel3); }
+.fv-passos.trava li + li::before { background: repeating-linear-gradient(90deg, #f8f0dc 0 10px, #0000 10px 16px); border-color: #c79e5c; }
+/* favo de eventos em tamanho de ler */
+.fv-favo-ev ol { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: .5rem .3rem; padding: 1rem .6rem 1.4rem; background: url(../img/favo-claro.webp) 0 0 / 240px; border: 4px solid var(--grafite); box-shadow: 0 0 0 4px var(--mel2); }
+.fv-c .fv-ico { width: 60px; height: 60px; }
+.fv-n { font: 700 .9rem/1.1 var(--tit); color: var(--tinta); }
+.fv-st { font-size: .86rem; font-weight: 700; color: var(--tinta); line-height: 1.15; }
+.fv-aviso, .fv-silencioso .fv-aviso { font-size: .84rem; font-weight: 700; color: #463c34; line-height: 1.15; }
+.fv-silencioso .fv-aviso { color: #6a2a0c; text-decoration: underline wavy #6a2a0c 1px; text-underline-offset: 3px; }
+.fv-passo-tx { font-size: .86rem; }
+/* abas que restam (dias): tábuas de madeira */
+.dias-abas button { background: var(--madeira-clara); border: 3px solid var(--grafite); border-radius: 0; color: var(--tinta); font-weight: 700; min-height: 44px; }
+.dias-abas [aria-pressed=true] { background: var(--mel2); border-color: var(--grafite); box-shadow: inset 0 -5px 0 var(--mel3); }
+.numeros { font-size: .95rem; }
+.bn-alerta { background: none; border-image-source: url(../img/balao.webp); }
+/* celular e tablet: o favo dos eventos logo abaixo do título, inteiro; cabeçalho encolhido; botões numa linha só */
+@media (max-width: 1020px) {
+  .caderno:has(.bancada) .guia .balao { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; padding: 0; }
+  .caderno:has(.bancada) .cabeceira { margin-bottom: .2rem; }
+  .foco-corpo:has(.bancada) > h1 { font-size: 1.08rem; line-height: 1.28; margin: -.2rem 0 .3rem; }
+  .caderno:has(.bancada) { padding-top: .7rem; }
+  .bancada { margin-top: .6rem; gap: 1rem; }
+  .vista.v-favo { display: flex; flex-direction: column; }
+  .vista.v-favo .fv-favo-ev { order: -1; margin-bottom: .8rem; }
+  .fv-favo-ev ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem 0; padding: .5rem 0 .6rem; }
+  .fv-c .fv-ico { width: 36px; height: 36px; }
+  .fv-c, .fv-c:nth-child(even) { transform: none; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; column-gap: .25rem; }
+  .fv-c > :first-child, .fv-c .fv-aviso { flex: 0 0 100%; display: flex; justify-content: center; }
+  .fv-c .fv-aviso { display: block; text-align: center; }
+  .foco-corpo:has(.bancada) > .kicker { display: none; }
+  .piso-botoes { flex-wrap: nowrap; gap: .4rem; }
+  .piso-botoes .btn { flex: 1 1 0; min-width: 0; font-size: .98rem; padding-inline: 0; border-inline-width: 10px; white-space: nowrap; }
+}
+@media (max-width: 360px) { .piso-botoes .btn { font-size: .88rem; border-inline-width: 8px; } }
+
+/* ---------- o mapa: a colmeia da cooperativa ---------- */
+.mapa .atos { background: url(../img/favo-claro.webp) 0 0 / 300px; background-clip: padding-box; }
+.mapa .atos::before { left: -58px; right: -58px; top: -88px; height: 84px; background: none; border-style: solid; border-color: #0000; border-width: 0 105px; border-image: url(../img/telhado.webp) 0 120 fill / 0 105px; }
+.mapa .atos::after { left: 0; right: 0; top: calc(100% + 26px); height: 80px; background: url(../img/pe.webp) 8% 0 / 50px 80px no-repeat, url(../img/pe.webp) 92% 0 / 50px 80px no-repeat; }
+.mapa > .chao { margin-top: -10px; }
+/* os atos: faixa de madeira entalhada, de ponta a ponta da fileira */
+.mapa .ato-nome { width: fit-content; max-width: 62%; margin: 0 auto .9rem; padding: .3rem 1rem .35rem; background: var(--madeira-clara) url(../img/regua.webp) 0 0 / auto 100%; border: 3px solid var(--grafite); color: var(--tinta); font-size: 1.12rem; text-align: center; text-shadow: 0 1px 0 #ecd9b8; }
+.mapa .ato-nome span { color: #3b332d; font: 500 1rem/1.1 var(--tit); }
+/* nome e progresso gravados na cera, em volta da célula (sem etiqueta) */
+.mapa .pc-nome { background: none; border: 0; padding: 0; margin-top: -.1rem; max-width: 100%; }
+.mapa .pc-nome b { font: 700 1.16rem/1.15 var(--tit); color: var(--tinta); text-shadow: 0 1px 0 #fff3d6, 0 -1px 0 #c79e5c66; }
+.mapa .pc-tema { color: #3b332d; font-size: .9rem; font-weight: 700; }
+.mapa .fechado .pc-nome b, .mapa .fechado .pc-tema { color: #4a433d; }
+.mapa .pc-bolas { margin-top: .25rem; } .mapa .pc-bolas i { width: 18px; height: 20px; }
+/* canais de mel: vazio = sulco de cera clara; cheio = âmbar */
+.mapa .peca + .peca .pc-cel::before { height: 18px; top: calc(50% - 9px); background: #f8f0dc; border: 0; border-block: 4px solid #c79e5c; box-shadow: none; }
+.mapa .pc-cel > * { position: relative; z-index: 2; }
+.mapa .peca a, .mapa .pc-in { z-index: auto; }
+.mapa .peca + .peca .pc-cel::before { z-index: 0; }
+.mapa .peca.pronto + .peca .pc-cel::before { background: var(--mel); border-color: var(--mel3); }
+.mapa .ato:not(:last-child)::after { width: 18px; top: calc(100% - 1rem); bottom: auto; height: 5.6rem; background: #f8f0dc; border: 0; border-inline: 4px solid #c79e5c; box-shadow: none; }
+.mapa .ato.pronto:not(:last-child)::after { background: var(--mel); border-color: var(--mel3); }
+/* a Honeybee pousada na célula de agora (no lugar da placa "você está aqui") */
+.mapa .peca.aqui .pc-cel::after { content: ''; position: absolute; z-index: 3; right: -16%; top: -20%; width: 62%; aspect-ratio: 600 / 450; background: url(../img/honey.webp) 50% 50% / contain no-repeat; transform: scaleX(-1); pointer-events: none; }
+.mapa .pc-aqui { display: none; }
+/* o projeto final: a célula real, grande e operculada, no fim do caminho do mel, embaixo do mundo 12 */
+.mapa .ato-4::after { right: auto !important; left: calc(15.5% - 8px); }
+.mapa .ato-final { padding: 1rem 0 .6rem; display: flex; justify-content: flex-start; }
+.mapa .ato-final .final { display: grid; justify-items: center; gap: .1rem; width: 31%; min-width: 150px; margin: 0 0 0 1%; padding: 0; border: 0; border-image: none; background: none; color: var(--tinta); text-align: center; text-decoration: none; text-shadow: none; }
+.mapa .ato-final .final b { font: 700 1.12rem/1.2 var(--tit); color: var(--tinta); text-shadow: 0 1px 0 #fff3d6; }
+.mapa .ato-final .fn-tx { font-size: .9rem; font-weight: 700; color: #3b332d; }
+.fn-cel { position: relative; width: 150px; height: 164px; background: var(--hex-tampa) 0 0 / 100% 100% no-repeat; filter: grayscale(.5); }
+.fn-cel::after { content: ''; position: absolute; left: 50%; top: 52%; width: 54px; height: 54px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 40% 35%, #e9b4a0, #b8381d 70%); border: 3px solid var(--grafite); box-shadow: inset 0 0 0 6px #0002; }
+.final.aberta .fn-cel { filter: none; }
+.final:hover .fn-cel, .final:focus-visible .fn-cel { transform: translateY(-3px); }
+/* a turma em volta da colmeia do mapa: a Dona Neide na tampa, a jataí guardando a entrada, o Gui no chão */
+.mapa { position: relative; }
+.mapa-turma { position: relative; height: 0; width: min(1040px, calc(100% - 1.2rem)); margin: 0 auto; pointer-events: none; z-index: 3; }
+.mapa-turma img { position: absolute; height: auto; }
+.mt-neide { left: 3%; bottom: -40px; width: 150px; }
+.mt-jade { right: 6%; bottom: 4px; width: 90px; }
+.mt-gui { right: -1%; bottom: -120px; width: 150px; }
+@media (max-width: 760px) { .mapa-turma.mt-alto { height: 64px; } .mt-neide { width: 80px; left: 2%; bottom: -26px; } .mt-jade { width: 54px; right: 8%; bottom: 8px; } .mt-gui { width: 84px; right: 3%; bottom: -80px; } }
+@media (max-width: 760px) {
+  .mapa .atos::before { left: -20px; right: -20px; top: -62px; height: 58px; border-width: 0 72px; border-image-width: 0 72px; }
+  .mapa .pc-nome b { font-size: .92rem; } .mapa .ato-nome { font-size: .92rem; max-width: 58%; white-space: nowrap; padding-inline: .6rem; } .mapa .ato-nome span { font-size: .85rem; }
+  .mapa .ato:not(:last-child)::after { height: 4.8rem; }
+  .mapa .peca.aqui .pc-cel::after { right: -22%; top: -26%; width: 70%; }
+}
+
+/* ---------- capa do jogo e da ementa: dentro da cena da colmeia ---------- */
+.cena-capa { position: relative; display: grid; grid-template-columns: minmax(0, .56fr) minmax(0, 1.44fr); grid-template-areas: 'arvore colmeia' 'chao chao'; align-items: end; column-gap: 1rem;
+  max-width: 1240px; margin: 0 auto; padding: 5.2rem clamp(.8rem, 3vw, 2rem) 0; }
+.cena-capa .capa-arvore { grid-area: arvore; width: 100%; max-width: 400px; justify-self: start; margin-left: -1rem; margin-bottom: -38px; position: relative; z-index: 1; }
+.cena-capa > .chao { grid-area: chao; margin: -40px calc(-1 * clamp(.8rem, 3vw, 2rem)) 0; }
+.capa-colmeia { grid-area: colmeia; position: relative; z-index: 1; margin: 0 0 84px; }
+.capa-colmeia::before { content: ''; position: absolute; left: -30px; right: -30px; top: -74px; height: 80px; border-style: solid; border-color: #0000; border-width: 0 100px; border-image: url(../img/telhado.webp) 0 120 fill / 0 100px; pointer-events: none; }
+.capa-colmeia::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 6px); height: 84px; background: url(../img/pe.webp) 10% 0 / 52px 84px no-repeat, url(../img/pe.webp) 90% 0 / 52px 84px no-repeat; pointer-events: none; }
+.capa-favo { background: url(../img/favo-claro.webp) 0 0 / 300px; background-clip: padding-box; border: 30px solid #0000; border-image: url(../img/caixa.webp) 46 / 38px; padding: 1.2rem clamp(1rem, 3vw, 2.4rem) 1.6rem; }
+.capa-favo h1 { margin: 0 0 .4rem; } .capa-favo h1 img { display: block; width: min(500px, 100%); margin: 0 0 0 -6px; }
+.capa-favo .capa-h1 { display: block; font-size: clamp(1.3rem, 1rem + 1vw, 1.8rem); margin-top: .3rem; }
+.capa-favo .slogan { color: #6a2a0c; } .capa-favo .lead { color: var(--tinta); font-size: 1.08rem; max-width: 40rem; }
+.cena-capa .entrada-tx { padding: 0; max-width: none; }
+/* dois botões do mesmo tamanho, lado a lado */
+.acoes-par { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .8rem; max-width: 40rem; align-items: stretch; }
+.acoes-par .btn { width: 100%; min-height: 66px; margin: 0; font-size: 1.2rem; white-space: nowrap; padding-inline: .6rem; }
+.capa-favo .fatos b { color: #6a2a0c; }
+/* a tábua de pouso, saindo da caixa à esquerda, com a Honeybee de pé nela */
+.capa-pouso { position: absolute; left: -96px; bottom: 26px; width: 170px; height: 14px; background: #8f6942; border: 3px solid var(--grafite); }
+.capa-pouso .honey-vivo, .capa-pouso .capa-honey { position: absolute; left: -20px; bottom: 6px; width: 190px; margin: 0; max-width: none; transform: scaleX(-1); animation: none; }
+.capa-pouso::before { content: ''; position: absolute; right: 70px; top: 100%; width: 34px; height: 34px; background: #8f6942; border: 3px solid var(--grafite); border-top: 0; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+/* computador: a cena inteira cabe na primeira tela (árvore, jataí, pés da colmeia, chão e grama) */
+@media (min-width: 901px) {
+  .cena-capa { padding-top: 4.4rem; }
+  .cena-capa .capa-arvore { width: auto; height: min(560px, calc(100dvh - 190px)); max-width: none; }
+  .capa-favo { padding: .8rem clamp(1rem, 3vw, 2.2rem) 1.1rem; }
+  .capa-favo h1 img { width: min(380px, 100%); }
+  .capa-favo .capa-h1 { font-size: 1.4rem; } .capa-favo .lead { font-size: 1rem; line-height: 1.5; margin-block: .3rem .8rem; } .capa-favo .slogan { margin: .2rem 0; }
+  .acoes-par .btn { min-height: 56px; font-size: 1.1rem; }
+  .capa-favo .fatos { margin-top: .8rem; }
+  .capa-colmeia { margin-bottom: 62px; } .capa-colmeia::after { height: 62px; background-size: 44px 62px, 44px 62px; }
+}
+@media (min-width: 901px) and (max-height: 760px) { .capa-favo .lead { font-size: .95rem; } .capa-favo h1 img { width: min(320px, 100%); } }
+.na-entrada { margin: 0; } .na-entrada::before, .na-entrada::after { display: none; }
+.entrada { display: grid; } .entrada h1 img { width: min(500px, 100%); margin-left: -6px; }
+.casa-pag .mapa { padding-top: 2rem; }
+@media (max-width: 900px) {
+  .cena-capa { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'colmeia' 'chao'; padding-top: 11rem; }
+  /* a árvore da turma fica atrás da colmeia: a copa, a Dona Neide e o Gui aparecem por cima da tampa, à esquerda */
+  .cena-capa .capa-arvore { display: block; position: absolute; z-index: 0; left: 2px; top: .4rem; width: 150px; margin: 0; }
+  .capa-colmeia { margin: 0 0 84px; }
+  /* no celular a Honeybee fica de pé em cima da tampa, antes do nome (a mesma ordem na capa do jogo e na ementa) */
+  .capa-pouso { left: auto; right: max(16%, 84px); top: -58px; bottom: auto; width: 0; height: 0; border: 0; background: none; }
+  .capa-pouso .honey-vivo, .capa-pouso .capa-honey { width: 150px; left: -75px; bottom: -40px; }
+  .capa-pouso::before { display: none; }
+  .capa-colmeia::after { background-position: 66% 0, 92% 0; }
+  .capa-colmeia::before { left: -14px; right: -14px; top: -60px; height: 64px; border-width: 0 80px; border-image-width: 0 80px; }
+  .capa-favo { border-width: 18px; border-image-width: 24px; padding: 1rem .9rem 1.2rem; }
+  .capa-favo h1 img { width: min(400px, 100%); margin: 0 auto; }
+}
+/* ementa: as outras faixas no mesmo material (nada de faixa preta) */
+.prova { background: var(--madeira-clara) url(../img/regua.webp) 0 0 / auto 64px; color: var(--tinta); box-shadow: none; border-block: 4px solid var(--grafite); }
+.prova h2, .prova p, .prova label { color: var(--tinta); }
+.prova .pv-barra { background: #f8f0dc; box-shadow: none; border: 3px solid var(--grafite); }
+.prova .pv-barra i { background: var(--mel); }
+.prova-caixa { background: #f8f0dccc; border: 3px solid var(--grafite); padding: .6rem .8rem; }
+.aula-regra { background: none; color: var(--tinta); border: 14px solid #0000; border-image: url(../img/opc-sel.webp) 40 fill / 26px; box-shadow: none; }
+.aula-regra b { color: #6a2a0c; }
+.em-ato h2 { border-image-source: url(../img/regua.webp); border-image-slice: 0 fill; border: 3px solid var(--grafite); background: var(--madeira-clara) url(../img/regua.webp) 0 0 / auto 100%; padding: .3rem 1.4rem .4rem; }
+.em-ato h2 span { color: #3b332d; }
+@media (prefers-reduced-motion: reduce) { .fim-mel, .fim-corre, .fim-mel2 { animation: none !important; } }
+@media (max-width: 760px) { .fn-cel { width: 112px; height: 122px; } .fn-cel::after { width: 40px; height: 40px; } }
+
+/* ---------- rodada final ---------- */
+/* o regulador: só objeto. Uma barra de madeira com duas alavancas de seta entalhada e, no meio, a roda com marcas; o número
+   fica gravado no miolo de cera da roda (o campo continua sendo um campo de texto para o teclado e o leitor de tela) */
+.bn-num { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; background: var(--madeira-clara) url(../img/regua.webp) 0 0 / auto 100%; border: 3px solid var(--grafite); border-radius: 60px; box-shadow: 5px -4px 0 -1px #dc9a3055; max-width: 100%; }
+.bn-num .bn-mm { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; padding: 0; border: 3px solid var(--grafite); background: radial-gradient(circle at 40% 35%, #dcbf8e, #b88e5e 60%, #8f6942); box-shadow: inset 0 -4px 0 #7a5634; }
+.bn-num .bn-mm > span { display: none; }
+.bn-num .bn-mm::before { content: ''; width: 0; height: 0; border-block: 9px solid #0000; }
+.bn-num .bn-menos::before { border-right: 14px solid var(--grafite); margin-right: 3px; }
+.bn-num .bn-mais::before { border-left: 14px solid var(--grafite); margin-left: 3px; }
+.bn-num .bn-mm:active { box-shadow: inset 0 3px 0 #7a5634; }
+.bn-dial { position: relative; flex: none; width: 116px; height: 116px; display: grid; place-items: center; }
+.bn-roda { position: absolute; inset: 0; }
+.rd-disco { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--grafite); background: repeating-conic-gradient(var(--grafite) 0 3deg, #0000 3deg 30deg), radial-gradient(circle, #d8b98a, #a97f4f); transform: rotate(var(--giro, 0deg)); transition: transform .3s cubic-bezier(.3, 1.4, .5, 1); }
+.rd-disco::before { content: ''; position: absolute; left: calc(50% - 6px); top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--mel); border: 2px solid var(--grafite); }
+.rd-fiel { position: absolute; z-index: 2; left: calc(50% - 8px); top: -11px; width: 16px; height: 13px; background: var(--grafite); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.bn-num .bn-caixa { position: relative; z-index: 1; width: 82px; height: 82px; flex: none; display: grid; place-content: center; justify-items: center; gap: 0; padding: 0; margin: 0; border-radius: 50%; border: 3px solid var(--grafite); background: radial-gradient(circle at 40% 32%, #fff6dc, #efc56c 75%, #dc9a30); box-shadow: inset 0 3px 0 #fff8 , inset 0 -4px 0 #b8701e66; }
+.bn-num .bn-caixa input { width: 66px; min-height: 34px; padding: 0; text-align: center; font: 700 1.3rem/1 var(--tit); color: var(--tinta); background: none; border: 0; }
+.bn-num .bn-un { font-size: .82rem; color: var(--tinta); line-height: 1; }
+.bn-num .bn-caixa:focus-within { outline: 3px solid var(--grafite); outline-offset: 3px; box-shadow: 0 0 0 7px var(--mel2); }
+@media (prefers-reduced-motion: reduce) { .rd-disco { transition: none; } }
+@media (max-width: 360px) { .bn-num { gap: 6px; padding: 6px 8px; } .bn-dial { width: 100px; height: 100px; } .bn-num .bn-caixa { width: 72px; height: 72px; } .bn-num .bn-caixa input { width: 58px; font-size: 1.15rem; } }
+/* liga e desliga */
+.bn-liga input { accent-color: var(--mel3); }
+/* o que fazer: plaquinhas de madeira penduradas na trave, cada uma com uma lâmpada de cera que acende quando a meta é cumprida */
+.bn-fazer { border-top: 0; margin-top: 1.2rem; padding-top: 0; }
+.bn-fazer > .bn-tit { position: relative; margin: 0 0 26px; padding: .25rem .8rem .3rem; background: #8f6942; color: #fbf5e4; border: 3px solid var(--grafite); border-radius: 6px; text-align: center; font-size: 1.02rem; text-shadow: 0 1px 0 #2a2725; }
+.bn-metas { display: flex; flex-wrap: wrap; gap: 26px 14px; padding: 0; list-style: none; }
+.bn-metas li { position: relative; flex: 1 1 190px; display: flex; align-items: center; gap: .55rem; padding: .45rem .7rem .45rem .5rem; border: 3px solid var(--grafite); border-radius: 10px; border-image: none; background: var(--madeira-clara) url(../img/regua.webp) 0 0 / auto 100%; box-shadow: 5px -4px 0 -1px #dc9a3055; line-height: 1.3; font-weight: 700; color: var(--tinta); transition: background .4s, box-shadow .4s; }
+.bn-metas li::before, .bn-metas li::after { content: ''; position: absolute; bottom: calc(100% + 3px); left: 18%; width: 3px; height: 26px; background: var(--grafite); }
+.bn-metas li::after { left: auto; right: 18%; }
+.bn-metas li .mt-m { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--grafite); background: radial-gradient(circle at 40% 35%, #f6efdc, #b9ab8e); }
+.bn-metas li.ok { background: #f6dc9a url(../img/regua.webp) 0 0 / auto 100%; background-blend-mode: multiply; box-shadow: 0 0 0 3px #efc56c, 0 0 18px 4px #f3c76acc; filter: none; animation: acende .6s ease-out; }
+.bn-metas li.ok .mt-m { background: radial-gradient(circle at 40% 35%, #fff8d8, #efc56c 55%, #dc9a30); box-shadow: 0 0 12px 4px #f3c76a; }
+.bn-metas li.ok .mt-m::after { content: ''; display: block; width: 11px; height: 6px; margin: 7px auto 0; border: solid var(--grafite); border-width: 0 0 3px 3px; transform: rotate(-45deg); }
+@keyframes acende { 50% { box-shadow: 0 0 0 3px #efc56c, 0 0 30px 10px #f3c76a; } }
+/* o que é de consultar fica num pergaminho enrolado: fechado é um rolo entre dois bastões; aberto, a folha desce entre eles.
+   Continua sendo um details/summary (abre com Enter e Espaço e o leitor de tela anuncia aberto ou fechado) */
+.pergaminho { position: relative; margin: 1rem 0; border: 0; border-image: none; padding: 0; background: none; }
+.pergaminho > summary { position: relative; display: flex; align-items: center; gap: .5rem; width: fit-content; max-width: 100%; min-height: 44px; margin: 0 14px; padding: .2rem 1rem; font: 700 1rem/1.2 var(--tit); color: var(--tinta); cursor: pointer; list-style: none;
+  background: linear-gradient(#0000 0 12%, #fbf0d2 12% 88%, #0000 88%), linear-gradient(90deg, #e8d3a2, #fbf0d2 30%, #f0dfb4 70%, #e8d3a2); background-clip: padding-box; border-block: 3px solid var(--grafite); box-shadow: 5px -4px 0 -1px #dc9a3044; }
+.pergaminho > summary::-webkit-details-marker { display: none; }
+.pergaminho > summary::before, .pergaminho > summary::after { content: ''; position: absolute; top: -9px; bottom: -9px; width: 14px; border-radius: 7px; border: 3px solid var(--grafite); background: linear-gradient(90deg, #8f6942, #c49a66 45%, #8f6942); }
+.pergaminho > summary::before { left: -14px; } .pergaminho > summary::after { right: -14px; }
+.pergaminho > summary:focus-visible { outline: 3px solid var(--grafite); outline-offset: 10px; }
+.pergaminho > summary > * { pointer-events: none; }
+.pergaminho[open] > summary { width: auto; }
+.pergaminho > :not(summary) { margin: 0 14px; padding: .8rem 1rem 1rem; background: linear-gradient(90deg, #ead6a8, #fbf0d2 20%, #fbf0d2 80%, #ead6a8); border-inline: 2px solid #b88e5e; border-bottom: 3px solid var(--grafite); border-radius: 0 0 10px 10px; box-shadow: inset 0 -10px 0 -6px #e1c690; }
+.pergaminho .fv-lista { font-size: .94rem; }
+.pergaminho .regra-cod { margin: 0; } .pergaminho .regra-cod .num-tit { display: none; }
+/* cera fora do registro também nas peças feitas no CSS */
+.palavras summary, .mapa .ato-nome, .bn-fazer > .bn-tit, .cz span { box-shadow: 5px -4px 0 -1px #dc9a3055; }
+/* uma operária por cena: com o retorno à vista, quem fala é a abelha ao lado do balão do retorno (a do telhado e o balão dela saem) */
+.caderno:has(.retorno:not([hidden])) .guia { display: none; }
+.foco .retorno.nao::before { background-image: url(../img/honey-aflita.webp); transform: scaleX(-1) rotate(34deg); width: 170px; left: -186px; bottom: 6px; }
+@media (max-width: 700px) { .foco .retorno.nao::before { width: 132px; left: 10px; top: -104px; bottom: auto; transform: scaleX(-1) rotate(30deg); } }
+/* a pose do telhado muda com a tela: lição apontando, pergunta atenta, bancada pensando (desenhos diferentes) */
+/* fins: o XP cabe com folga na gota */
+.fim .fim-xp { width: 116px; height: 138px; padding-top: 40px; font-size: 1.06rem; }
+@media (max-width: 700px) { .fim .fim-xp { width: 100px; height: 120px; padding-top: 34px; font-size: .96rem; } }
+/* o projeto final: a realeira, a célula da rainha pendurada no fim do caminho do mel */
+.fn-cel { width: 120px; height: 160px; background: url(../img/realeira.webp) 50% 0 / contain no-repeat; filter: grayscale(.55) brightness(1.02); }
+.fn-cel::after { display: none; }
+.final.aberta .fn-cel { filter: none; }
+@media (max-width: 760px) { .fn-cel { width: 90px; height: 120px; } }
+/* lição: as etiquetas penduradas numa trave presa à placa; menos vazio acima do telhado */
+.palavras dl { position: relative; width: fit-content; max-width: 100%; }
+.palavras dl::before { content: ''; position: absolute; left: 6px; right: 6px; top: 4px; height: 8px; background: #8f6942; border: 3px solid var(--grafite); border-radius: 5px; }
+.palavras dl::after { content: ''; position: absolute; left: 34px; top: -8px; width: 3px; height: 14px; background: var(--grafite); }
+.palavras dl > div::before { height: 20px; }
+@media (min-width: 1021px) {
+  .palco { padding-top: 112px; }
+  .honey-vivo.no-palco { width: 112px; top: -126px; }
+  .palco:has(.fim) { padding-top: 4.6rem; }
+  .caderno { padding-top: .9rem; }
+  .palavras dl { padding-top: 18px; gap: 18px 14px; }
+  .palavras dd { font-size: .9rem; line-height: 1.35; }
+  .fala { margin: .8rem 0; }
+}
+/* capa e ementa no celular: a operária menor que o beija-flor */
+@media (max-width: 900px) {
+  .cena-capa .capa-arvore { width: 180px; }
+  .capa-pouso { right: 22%; top: -46px; }
+  .capa-pouso .honey-vivo, .capa-pouso .capa-honey { width: 72px; left: -36px; bottom: -6px; }
+}
+/* bancada no celular: o rótulo do mundo volta */
+@media (max-width: 1020px) { .foco-corpo:has(.bancada) > .kicker { display: block; font-size: .8rem; margin: 0 0 .1rem; } }
+/* bancada no computador: a coluna do favo mais larga e "ninguém soube" numa linha só */
+@media (min-width: 1021px) {
+  .bancada { grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr); }
+  .fv-favo-ev ol { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); padding-inline: .2rem; gap: .5rem 0; }
+  .fv-c .fv-aviso { white-space: nowrap; letter-spacing: -.01em; }
+}
+@media (max-width: 760px) { .mt-gui { width: 84px; right: 4%; bottom: -46px; } }
+@media (max-width: 1020px) {
+  .palco:has(.bancada) { padding-top: 92px; }
+  .caderno:has(.bancada) .honey-vivo.no-palco { width: 84px; top: -90px; right: 40px; }
+  .caderno:has(.bancada) .cabeceira:has(.palavras:not([open])) { padding-top: 30px; }
+  .foco-corpo:has(.bancada) > h1 { font-size: 1rem; }
+  .foco-corpo:has(.bancada) > .kicker { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
