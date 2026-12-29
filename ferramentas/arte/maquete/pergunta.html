@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honeybee.auto · pergunta (maquete da arte)</title>
+<style>
+@font-face { font-family: Jost; font-weight: 700; src: url(../../../fontes/jost-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: Jost; font-weight: 500; src: url(../../../fontes/jost-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-weight: 400; src: url(../../../fontes/atkinson-hyperlegible-next-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; font-weight: 700; src: url(../../../fontes/atkinson-hyperlegible-next-latin-700-normal.woff2) format('woff2'); }
+/* grafite sobre cera crua 12:1; grafite sobre mel (botão) 6:1; grafite2 sobre cera (botão desabilitado) 6:1 */
+:root { --grafite: #2a2725; --grafite2: #403b38; --crua: #f2e7c9; --mel2: #efc56c; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { min-height: 100vh; color: var(--grafite); font: 400 17px/1.45 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  background: #b88e5e url(img/madeira.webp) 0 0 / 720px; overflow-x: clip; }
+.cab { display: flex; align-items: center; gap: 24px; height: 76px; padding: 0 28px 14px; background: url(img/cabecalho.webp) 0 100% / 100% 90px no-repeat, linear-gradient(var(--crua), var(--crua)) 0 0 / 100% calc(100% - 88px) no-repeat; }
+.logo { height: 50px; width: auto; display: block; }
+.progresso { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+.onde { text-align: right; line-height: 1.15; white-space: nowrap; }
+.onde small { display: block; font: 700 16px/1.2 Jost, sans-serif; color: var(--grafite); }
+.onde strong { font: 700 20px/1.2 Jost, sans-serif; }
+.trilha { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.trilha img { width: 30px; height: 30px; display: block; }
+.trilha .atual img { width: 46px; height: 46px; }
+.palco { position: relative; container-type: inline-size; width: min(100vw, calc((100vh - 76px) * 1440 / 824)); margin: 0 auto; aspect-ratio: 1440 / 824; }
+.palco > .cena { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.palco > .cena img { width: 100%; height: 100%; display: block; }
+.pedido { position: absolute; left: 1.6%; top: 40%; width: 14.8%; border: solid transparent; border-width: 2.2cqw 1.2cqw 1.4cqw 2.4cqw;
+  border-image: url(img/pedido.webp) 46 fill / 2.2cqw 1.2cqw 1.4cqw 2.4cqw stretch; padding-right: .8cqw; font-size: 1.12cqw; line-height: 1.34; margin: 0; }
+.pedido b { display: block; font: 700 1.25cqw/1.2 Jost, sans-serif; margin-bottom: .2em; }
+.etiqueta { position: absolute; left: 71.2%; top: 4%; width: 26.2%; border: solid transparent; border-width: 1.4cqw;
+  border-image: url(img/etiqueta.webp) 40 fill / 1.4cqw stretch; display: flex; flex-direction: column; gap: .5cqw; }
+.etiqueta h1 { margin: 0; font: 700 1.42cqw/1.22 Jost, sans-serif; }
+.guia { display: grid; grid-template-columns: 3.8cqw 1fr; gap: .9cqw; align-items: center; }
+.guia img { width: 3.8cqw; height: 3.8cqw; display: block; }
+.fala { margin: 0; font-size: 1.12cqw; line-height: 1.35; }
+.fala b { font: 700 1.12cqw/1.2 Jost, sans-serif; }
+.fichas { margin: 0; padding: 0; border: 0; }
+.fichas legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.ficha { position: absolute; left: 71.2%; width: 26.2%; transform: translateY(-50%); display: grid; grid-template-columns: 1fr; align-items: center;
+  border: solid transparent; border-width: 1.1cqw 1.2cqw 1.1cqw 2.2cqw; border-image: url(img/opc.webp) 22 22 22 44 fill / 1.1cqw 1.2cqw 1.1cqw 2.2cqw stretch;
+  font-size: 1.15cqw; line-height: 1.3; cursor: pointer; }
+/* cada ficha fica à altura do favo em que o seu canal termina (favos desenhados na cena: x 856/876/856, y 340/470/600 de 1440 x 824) */
+.ficha:nth-of-type(1) { top: 41.26%; } .ficha:nth-of-type(2) { top: 57.04%; } .ficha:nth-of-type(3) { top: 72.82%; }
+.ficha .l { position: absolute; top: 50%; transform: translateY(-50%); left: -16.75cqw; width: 5.6cqw; height: 5.6cqw; visibility: hidden;
+  background: url(img/letra-a.webp) center / 100% no-repeat; text-indent: -999px; overflow: hidden; }
+.ficha:nth-of-type(2) .l { left: -15.36cqw; }
+/* a escolhida: a ficha ganha o fio duplo de grafite e o favo dela, na cena, aparece cheio e tampado */
+.ficha.sel .l { visibility: visible; }
+.ficha:nth-of-type(2) .l { background-image: url(img/letra-b.webp); } .ficha:nth-of-type(3) .l { background-image: url(img/letra-c.webp); }
+.ficha.sel { border-image-source: url(img/opc-sel.webp); }
+.ficha.sel:nth-of-type(1) .l { background-image: url(img/letra-a-sel.webp); }
+.ficha.sel:nth-of-type(2) .l { background-image: url(img/letra-b-sel.webp); }
+.ficha.sel:nth-of-type(3) .l { background-image: url(img/letra-c-sel.webp); }
+.ficha input { position: absolute; opacity: 0; }
+.acoes { position: absolute; right: 2.6%; bottom: 4.5%; display: flex; align-items: center; gap: 1.4cqw; }
+.dica { font: 700 1.2cqw/1.2 'Atkinson Hyperlegible Next', sans-serif; background: var(--crua); padding: .4cqw .8cqw; border-radius: .3cqw; }
+.dica:empty { display: none; }
+.btn { min-height: 5cqw; padding: 0 2cqw; border: solid transparent; border-width: 1cqw 1.4cqw; border-image: url(img/btn.webp) 26 fill / 1cqw 1.4cqw stretch;
+  background: none; font: 700 1.5cqw/1 Jost, sans-serif; color: var(--grafite); cursor: pointer; }
+.btn:disabled { border-image-source: url(img/btn-off.webp); color: #57514c; cursor: not-allowed; }
+@media (max-width: 640px) {
+  body { font-size: 16px; padding-bottom: 92px; }
+  .cab { flex-wrap: wrap; height: auto; gap: 6px 10px; padding: 10px 14px 30px; background-size: 100% 100%, 0 0; }
+  .logo { height: 36px; }
+  .progresso { margin: 0; flex-basis: 100%; justify-content: space-between; gap: 8px; }
+  .onde { text-align: left; } .onde small { font-size: 15px; } .onde strong { font-size: 18px; }
+  .trilha { gap: 0; } .trilha img { width: 21px; height: 21px; } .trilha .atual img { width: 30px; height: 30px; }
+  .palco { width: auto; aspect-ratio: auto; container-type: normal; margin: 0 8px; display: flex; flex-direction: column; }
+  .palco > .cena { position: relative; inset: auto; height: auto; }
+  .palco > .cena img { height: auto; }
+  .pedido::after { display: none; }
+  .pedido { position: relative; order: 2; left: auto; top: auto; margin: 8px 0 0 10px; width: 84%; border-width: 18px 10px 10px 18px; border-image-width: 18px 10px 10px 18px; font-size: 14px; line-height: 1.3; }
+  .pedido b { font-size: 15px; }
+  .etiqueta, .ficha, .acoes { position: static; width: auto; }
+  .etiqueta { order: 1; margin-top: 8px; border-width: 14px; border-image-width: 14px; gap: 8px; }
+  .etiqueta h1 { font-size: 21px; }
+  .guia { grid-template-columns: 52px 1fr; gap: 10px; } .guia img { width: 52px; height: 52px; }
+  .fala, .fala b { font-size: 15px; }
+  .fichas { order: 3; display: grid; gap: 4px; margin-top: 8px; }
+  .ficha { min-height: 0; grid-template-columns: 46px 1fr; gap: 10px; border-width: 12px 14px 12px 26px; border-image-width: 12px 14px 12px 26px; font-size: 16px; }
+  .ficha { transform: none; grid-template-columns: 46px 1fr; }
+  .ficha .l { position: static; transform: none; visibility: visible; width: 46px; height: 46px; }
+  .acoes { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; justify-content: space-between; gap: 10px; padding: 12px; background: var(--crua); border-top: 3px solid var(--grafite); }
+  .dica { font-size: 15px; background: none; padding: 0; } .btn { font-size: 19px; white-space: nowrap; min-height: 58px; border-width: 12px 16px; border-image-width: 12px 16px; padding: 0 16px; }
+}
+</style>
+</head>
+<body>
+<header class="cab">
+  <img class="logo" src="img/logo.webp" alt="Honeybee.auto">
+  <div class="progresso">
+    <div class="onde"><small>Missão 2a · etapa 4 de 8</small><strong>Gatilhos</strong></div>
+    <ol class="trilha" aria-label="Etapa 4 de 8: 3 feitas, a atual, 4 a fazer">
+      <li><img src="img/celula-feita.webp" alt=""></li><li><img src="img/celula-feita.webp" alt=""></li><li><img src="img/celula-feita.webp" alt=""></li>
+      <li class="atual"><img src="img/celula-atual.webp" alt=""></li>
+      <li><img src="img/celula-futura.webp" alt=""></li><li><img src="img/celula-futura.webp" alt=""></li><li><img src="img/celula-futura.webp" alt=""></li><li><img src="img/celula-futura.webp" alt=""></li>
+    </ol>
+  </div>
+</header>
+<main class="palco">
+  <picture class="cena">
+    <source media="(max-width: 640px)" srcset="img/palco-celular.webp">
+    <img src="img/palco.webp" alt="Dentro da caixa da colmeia, o favo do gatilho está vazio, com um ponto de interrogação. Um canal cheio de mel vem do alvado, por onde a campeira entra com o pedido; três canais secos saem do gatilho até as peças A, B e C. A Honeybee aponta a antena para o favo.">
+  </picture>
+  <p class="pedido"><b>Pedido de potes</b>Chegam pelo formulário a qualquer hora: tem dia sem nenhum, tem dia com trinta.</p>
+  <section class="etiqueta" aria-labelledby="perg">
+    <h1 id="perg">Qual peça encaixa no gatilho para cada pedido entrar no fluxo?</h1>
+    <div class="guia">
+      <img src="img/retrato-honey.webp" alt="Honeybee">
+      <p class="fala"><b>Honeybee:</b> releia o pedido e imagine um dia com trinta pedidos e um dia sem nenhum. O que cada peça faz nesses dois dias?</p>
+    </div>
+  </section>
+  <fieldset class="fichas">
+    <legend>Peças</legend>
+    <label class="ficha"><input type="radio" name="o"><span class="l">A</span><span>Agendado toda manhã às 8h, juntando os pedidos do dia anterior numa única execução</span></label>
+    <label class="ficha SEL_B"><input type="radio" name="o" CHK_B><span class="l">B</span><span>Por evento: o formulário avisa o fluxo (webhook) e cada pedido roda na hora em que chega</span></label>
+    <label class="ficha"><input type="radio" name="o"><span class="l">C</span><span>Consulta a cada minuto: o fluxo pergunta ao formulário se há pedido novo</span></label>
+  </fieldset>
+  <div class="acoes"><span class="dica">DICA</span><button class="btn" BTN>Conferir resposta</button></div>
+</main>
+</body>
+</html>
