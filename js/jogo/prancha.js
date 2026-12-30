@@ -16,7 +16,7 @@ const CHAMADAS = () => [
 let serie = 0;
 
 function uma(celular) {
-  const W = celular ? 620 : 880, H = celular ? 600 : 640, cx = W / 2, cy = celular ? 300 : 318, S = celular ? 1.4 : 1.32, RH = celular ? 262 : 248, id = `pr${++serie}`;
+  const W = celular ? 620 : 930, H = celular ? 600 : 640, cx = W / 2, cy = celular ? 300 : 318, S = celular ? 1.4 : 1.32, RH = celular ? 262 : 248, id = `pr${++serie}`;
   const T = (bx, by) => [cx + bx * S, cy + 26 + by * S];
   const cel = [];
   for (let i = -14; i <= 14; i++) for (let j = -14; j <= 14; j++) cel.push(hexD(cx + i * SQ3 * 22 + (j % 2 ? SQ3 * 11 : 0), cy + j * 33, 22));
@@ -34,7 +34,7 @@ function uma(celular) {
     svg.append(s('text', { x: 34, y: 58, class: 'pr-mono pr-escala', 'text-anchor': 'middle' }, '0'), s('text', { x: 34 + 5 * mm, y: 58, class: 'pr-mono pr-escala', 'text-anchor': 'middle' }, '5 mm'));
   }
   svg.append(s('image', { href: 'img/honey.svg', x: cx - 150 * S, y: cy + 26 - 165 * S, width: 300 * S, height: 290 * S }));
-  const rb = celular ? 30 : 13, off = celular ? 54 : 202; // no celular, número com pelo menos 13 px na tela em 320 px
+  const rb = celular ? 30 : 13, off = celular ? 54 : 232; // no celular, número com pelo menos 13 px na tela em 320 px
   for (const [n, bp, lado, t1, t2] of CHAMADAS()) {
     const [px, py] = T(...bp), bx = lado === 'E' ? off : W - off;
     svg.append(s('path', { d: `M${px.toFixed(1)} ${py.toFixed(1)}H${bx + (lado === 'E' ? rb : -rb)}`, stroke: INK, 'stroke-width': celular ? 1.4 : 1 }),
