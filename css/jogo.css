@@ -985,3 +985,6 @@ input[type=text], input[type=number], select, textarea { border: 2px solid var(-
   .cert-lacre { width: 64px; height: 64px; }
   .cert-canto { transform: scale(.7); }
 }
+/* projeto final: trocar de operação fica longe do "Registrar", depois do passo, separado por um fio */
+.pf-trocar { margin: 2rem 0 0; padding-top: 1rem; border-top: 1px dashed var(--grafite-m); }
+.pf-aviso .btn { margin-left: .4rem; vertical-align: middle; }

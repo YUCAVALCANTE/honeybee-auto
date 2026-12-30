@@ -102,4 +102,15 @@ assert.equal(E.novaRodadaProjeto(), 1, '"Começar" com rascunho aberto fica na m
 assert.equal(E.salvarProjeto({ rodada: 1, com: 'a', i: 0, escolhas: [] }), false, '"Começar" numa tela velha não volta o projeto');
 E.salvarProjeto(null, 1); assert.equal(E.novaRodadaProjeto(), 2, 'depois da entrega, começar é rodada nova');
 assert.equal(E.salvarProjeto({ rodada: 2, com: 'b', i: 0, escolhas: [] }), true);
+// N2. trocar de operação: rodada nova sem operação, que vence o rascunho antigo em qualquer aparelho
+abrir(prog(['m01a']));
+E.salvarProjeto({ rodada: 1, com: 'pedidos', i: 4, escolhas: [0, 0, 0, 0] });
+assert.equal(E.descartarProjeto(1), true);
+assert.equal(E.rascunhoProjeto().rodada, 2); assert.equal(E.rascunhoProjeto().com, null);
+assert.equal(E.salvarProjeto({ rodada: 1, com: 'pedidos', i: 6, escolhas: [0, 0, 0, 0, 0, 0] }), false, 'o rascunho antigo, mesmo mais adiante, não volta');
+assert.equal(E.juntarRascunhos({ rodada: 1, com: 'pedidos', i: 8, escolhas: [], em: 9e12 }, E.rascunhoAtual()).rodada, 2, 'nem pela junção com outro aparelho');
+assert.equal(E.novaRodadaProjeto(), 2, '"Começar" depois de trocar fica na rodada nova');
+assert.equal(E.salvarProjeto({ rodada: 2, com: 'planilhas', i: 0, escolhas: [] }), true);
+assert.equal(E.descartarProjeto(1), false, 'uma tela numa rodada velha não descarta o rascunho novo');
+assert.equal(E.rascunhoProjeto().com, 'planilhas');
 console.log('estado ok: XP de dois aparelhos, nome por pessoa, campos estragados e rascunho do projeto.');

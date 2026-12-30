@@ -413,8 +413,11 @@ for (const [arquivo, padrao] of [['o conteúdo', /\/conteudo\/jogo\.json/], ['o 
   await espera(() => (nuvem.gravacoes || 0) > 0 && naNuvem()?.i >= 5, 3000);
   await B.p.waitForTimeout(1500);
   ok(naNuvem()?.i === 5 && naNuvem()?.escolhas?.length === 5, `B desatualizado não faz a conta voltar (rascunho.i = ${naNuvem()?.i})`);
-  ok(await espera(async () => (await tema(B.p)) === t6), `B adota o passo 6 (${await tema(B.p)})`);
-  ok(/avançou em outro aparelho/.test((await B.p.locator('.foco-corpo').textContent()).replace(/\s+/g, ' ')), 'B vê um aviso de que o projeto avançou em outro aparelho');
+  // B não pula sozinho (a tela em uso fica como está): aparece a faixa com "Ir para o passo 6"
+  ok(await B.p.locator('.pf-aviso').waitFor({ timeout: 8000 }).then(() => true, () => false), 'B vê a faixa de que o projeto avançou em outro aparelho');
+  ok(/avançou em outro aparelho/.test((await B.p.locator('.pf-aviso').textContent()).replace(/\s+/g, ' ')), 'a faixa diz que o projeto avançou em outro aparelho');
+  await B.p.locator('.pf-aviso button', { hasText: 'Ir para o passo 6' }).click();
+  ok(await espera(async () => (await tema(B.p)) === t6), `com o botão, B vai para o passo 6 (${await tema(B.p)})`);
   await A.p.reload(); await A.p.locator('.foco-corpo h1').waitFor();
   ok(await tema(A.p) === t6, 'A recarrega e continua no passo 6');
   // B na abertura (tela velha: sem o rascunho e sem conseguir ler a conta) clica em "Começar o projeto" quando a conta volta

@@ -13,7 +13,7 @@ const b = await chromium.launch();
 async function abrir({ estado, lang = 'pt', largura = 1280, altura = 900, cores } = {}) {
   const ctx = await b.newContext({ viewport: { width: largura, height: altura }, locale: lang === 'en' ? 'en-US' : 'pt-BR', forcedColors: cores || 'none' });
   await ctx.route(/supabase\.co|\/code-fauna\//, r => r.fulfill({ status: 404, body: '' }));
-  if (estado !== undefined) await ctx.addInitScript(([k, s]) => { if (!sessionStorage.semeado) { sessionStorage.semeado = 1; localStorage.setItem(k, s); } }, [CHAVE, typeof estado === 'string' ? estado : JSON.stringify(estado)]);
+  if (estado !== undefined) await ctx.addInitScript(([k, s]) => { if (!localStorage.getItem('teste:semeado')) { localStorage.setItem('teste:semeado', '1'); localStorage.setItem(k, s); } }, [CHAVE, typeof estado === 'string' ? estado : JSON.stringify(estado)]);
   const p = await ctx.newPage(), erros = [];
   p.on('pageerror', e => erros.push(e.message));
   return { ctx, p, erros };
@@ -155,6 +155,58 @@ for (const w of [740, 768, 800, 860, 960]) {
   await p.goto(`${BASE}#/abelha`); await p.locator('main .carregando').waitFor({ state: 'detached', timeout: 8000 }); await p.locator('main h1').first().waitFor();
   const menor = await p.evaluate(() => Math.min(...[...document.querySelectorAll('svg text')].filter(t => t.getClientRects().length && t.getBoundingClientRect().width).map(t => { const s = t.ownerSVGElement; return parseFloat(getComputedStyle(t).fontSize) * s.getBoundingClientRect().width / s.viewBox.baseVal.width; })));
   ok(menor >= 12, `texto de SVG na página A abelha em 320 px: menor ${menor.toFixed(1)} px`);
+  await ctx.close();
+}
+
+// N1) projeto em duas abas: quando a outra aba registra, a aba em uso não pula; aparece a faixa com "Ir para o passo N"
+// e o que a pessoa está marcando fica. N2) "Trocar de operação" confirma, descarta o rascunho e abre uma rodada nova.
+{
+  const { ctx, p, erros } = await abrir({ estado: ate(C.ordem.length) });
+  const ds = C.projeto.comunidades[0].decisoes;
+  const melhor = d => d.opcoes.reduce((m, o, i) => (o.pontos > d.opcoes[m].pontos ? i : m), 0);
+  const registrar = async (pg, k) => { const d = ds[k]; await pg.locator('.foco-corpo h1').waitFor(); if (d.lab) await responder(pg, d.lab); else await opcao(pg.locator('.foco-corpo'), melhor(d)).click(); await botao(pg, 'Registrar').click(); };
+  const tema = async pg => (await pg.locator('.foco-corpo .kicker').first().textContent()).replace(/\s+/g, ' ').trim();
+  const rasc = pg => pg.evaluate(k => JSON.parse(localStorage.getItem(k)).missoes['projeto-final']?.rascunho, CHAVE);
+  await p.goto(`${BASE}#/projeto`); await p.locator('.comunidades label').nth(0).click(); await botao(p, 'Começar o projeto').click();
+  // vai até um passo de escolha, para ter o que marcar
+  const k = ds.findIndex((x, j) => j >= 1 && !x.lab);
+  for (let j = 0; j < k; j++) await registrar(p, j);
+  const q = await ctx.newPage(); q.on('pageerror', e => erros.push(e.message));
+  await q.goto(`${BASE}#/projeto`); await q.locator('.foco-corpo h1').waitFor();
+  ok(await tema(q) === await tema(p), 'a segunda aba retoma no mesmo passo');
+  const d = ds[k], marcada = melhor(d) === 0 ? 1 : 0;
+  ok(!d.lab, `o passo ${k + 1} é de escolha`);
+  await opcao(p.locator('.foco-corpo'), marcada).click();                // a pessoa marca uma opção na aba A
+  const antes = await tema(p);
+  await registrar(q, k);                                                  // a aba B registra o mesmo passo
+  ok(await p.locator('.pf-aviso').waitFor({ timeout: 5000 }).then(() => true, () => false), 'N1: a aba em uso mostra a faixa de aviso');
+  ok(await tema(p) === antes, 'N1: a aba em uso não pula de passo');
+  ok(await opcao(p.locator('.foco-corpo'), marcada).locator('input').isChecked(), 'N1: o que a pessoa marcou continua marcado');
+  const ir = p.locator('.pf-aviso button');
+  ok(new RegExp(`Ir para o passo ${k + 2}`).test(await ir.textContent()), `N1: o botão leva ao passo ${k + 2} (${await ir.textContent()})`);
+  await ir.click();
+  ok(await tema(p) === await tema(q), 'N1: "Ir para o passo" leva ao passo da outra aba');
+  // N2: trocar de operação
+  const r1 = await rasc(p);
+  await p.locator('.pf-trocar button').click();
+  const dlg = p.locator('dialog[open]');
+  ok(/será descartado/.test((await dlg.textContent()).replace(/\s+/g, ' ')), 'N2: o diálogo avisa que o rascunho atual será descartado');
+  await dlg.getByRole('button', { name: 'Continuar este rascunho' }).click();
+  ok((await rasc(p)).i === r1.i && await tema(p) === await tema(q), 'N2: "Continuar este rascunho" não muda nada');
+  await p.locator('.pf-trocar button').click();
+  await p.locator('dialog[open]').getByRole('button', { name: 'Descartar e trocar' }).click();
+  ok(await botao(p, 'Começar o projeto').count() === 1, 'N2: depois de confirmar, volta à abertura para escolher a operação');
+  const r2 = await rasc(p);
+  ok(r2.rodada === (r1.rodada || 1) + 1 && r2.com === null && r2.i === 0, `N2: o rascunho foi descartado numa rodada nova (${JSON.stringify(r2).slice(0, 80)})`);
+  await p.locator('.comunidades label').nth(1).click(); await botao(p, 'Começar o projeto').click();
+  ok((await tema(p)).startsWith((await p.locator('.foco-corpo .kicker').first().textContent()).split('·')[0].trim()) && (await rasc(p)).com === C.projeto.comunidades[1].id, 'N2: o projeto recomeça com a outra operação');
+  // a aba B, com o rascunho antigo na tela, registra: não traz o rascunho velho de volta
+  await registrar(q, k + 1).catch(() => {});
+  await q.waitForTimeout(500);
+  const r3 = await rasc(p);
+  ok(r3.rodada === r2.rodada && r3.com === C.projeto.comunidades[1].id && r3.i === 0, `N2: a aba com o rascunho descartado não o traz de volta (${JSON.stringify(r3).slice(0, 80)})`);
+  ok(/foi trocado em outro aparelho ou aba/.test((await q.locator('.foco-corpo').textContent()).replace(/\s+/g, ' ')), 'N2: a outra aba avisa que o rascunho foi trocado');
+  ok(!erros.length, `projeto em duas abas: sem erros (${erros.join(' | ')})`);
   await ctx.close();
 }
 
