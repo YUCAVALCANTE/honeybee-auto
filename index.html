@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.goatcounter.com; font-src 'self'; connect-src 'self' https://mssudkzjvzbbdnlwnxso.supabase.co https://*.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<script src="js/lento.js" async fetchpriority="high"></script>
 <title>Curso de automação de processos grátis, com no-code · Honeybee.auto</title>
 <meta name="description" content="Curso grátis de automação de processos, jogando: 12 mundos de mapeamento de processos, gatilhos, condições, APIs, webhooks, RPA, low-code, agentes de IA com aprovação humana e ROI. Jogável e grátis, em português e inglês.">
-<meta name="theme-color" content="#2a2420">
+<meta name="theme-color" content="#22201D">
 <link rel="canonical" href="https://yucavalcante.com/honeybee-auto/">
 <link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -19,24 +20,29 @@
 <meta property="og:image" content="https://yucavalcante.com/honeybee-auto/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Honeybee.auto: a abelha Honey em prancha técnica dentro de uma célula hexagonal, com o fluxo observar, prever, experimentar, interpretar e transferir.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yucavalcante.com/honeybee-auto/img/og.jpg">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Course", "name": "Honeybee.auto · Curso de automação de processos grátis", "url": "https://yucavalcante.com/honeybee-auto/", "image": "https://yucavalcante.com/honeybee-auto/img/og.jpg", "description": "Automação de processos do zero, jogando: mapa as-is e to-be, gatilhos, ações, regras, mapeamento de dados, APIs e webhooks, falhas e idempotência, RPA, low-code, agentes de IA com aprovação humana, ROI e controles.", "inLanguage": ["pt-BR", "en"], "isAccessibleForFree": true, "educationalLevel": "Iniciante", "teaches": ["automação de processos", "no-code e low-code", "RPA", "webhooks e APIs", "mapeamento de processos", "agentes de IA", "idempotência", "produtividade"], "provider": {"@type": "Organization", "name": "Code Fauna", "url": "https://yucavalcante.com/code-fauna/"}, "author": {"@type": "Person", "name": "Yury Cavalcante", "url": "https://yucavalcante.com/"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Online", "courseWorkload": "PT14H"}, "offers": {"@type": "Offer", "price": 0, "priceCurrency": "BRL", "category": "Free"}, "syllabusSections": [{"@type": "Syllabus", "name": "Mundo 1 · Processo", "description": "Mapear e simplificar processos"}, {"@type": "Syllabus", "name": "Mundo 2 · Gatilho", "description": "Eventos e gatilhos"}, {"@type": "Syllabus", "name": "Mundo 3 · Ações", "description": "Ações e parâmetros"}, {"@type": "Syllabus", "name": "Mundo 4 · Regras", "description": "Regras e ramificações"}, {"@type": "Syllabus", "name": "Mundo 5 · Dados", "description": "Mapeamento de dados"}, {"@type": "Syllabus", "name": "Mundo 6 · Conexões", "description": "APIs e webhooks"}, {"@type": "Syllabus", "name": "Mundo 7 · Repetição", "description": "Falhas, repetição e idempotência"}, {"@type": "Syllabus", "name": "Mundo 8 · Telas", "description": "Automação de interface e limites"}, {"@type": "Syllabus", "name": "Mundo 9 · Plataforma", "description": "Comparar plataformas"}, {"@type": "Syllabus", "name": "Mundo 10 · Agentes", "description": "IA com aprovação humana"}, {"@type": "Syllabus", "name": "Mundo 11 · Medida", "description": "ROI, tempo e qualidade"}, {"@type": "Syllabus", "name": "Mundo 12 · Controle", "description": "Permissões, logs e manutenção"}]}</script>
 <link rel="preload" href="fontes/jost-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/base.css?v=4">
-<link rel="stylesheet" href="css/jogo.css?v=4">
-<link rel="stylesheet" href="css/colmeia.css?v=4">
-<link rel="preload" href="img/btn-laranja.webp" as="image"><link rel="preload" href="img/logo.webp" as="image"><link rel="modulepreload" href="js/jogo/app.js">
+<link rel="stylesheet" href="css/base.css?v=10">
+<link rel="stylesheet" href="css/jogo.css?v=10">
+<link rel="preload" href="img/honey.svg" as="image">
+<meta name="versao-conteudo" content="5dc4227657">
+<link rel="preload" href="conteudo/jogo.json?v=5dc4227657" as="fetch" crossorigin>
+<link rel="modulepreload" href="js/jogo/app.js">
 <script src="/code-fauna/js/medicao.js" defer></script>
 </head>
 <body>
-<a class="pular" href="#app">Pular para o conteúdo / Skip to content</a>
+<a class="pular" href="#app">Pular para o conteúdo</a>
 <header id="topo" class="topo"></header>
 <main id="app" tabindex="-1">
   <div class="carregando">
     <h1>Honeybee.auto: curso de automação de processos grátis, do zero e jogando</h1>
-    <p>A Cooperativa Melia perde horas com tarefas repetidas toda semana. Com a Honeybee, uma abelha operária, você primeiro redesenha o processo e só depois automatiza: gatilhos, regras, dados, APIs, falhas, RPA, plataformas, agentes de IA com aprovação humana, ROI e controles. São 12 mundos, 36 missões, um projeto final e certificado gratuito, em português e inglês, sem instalar nada. Tudo é simulado.</p>
+    <p>A Cooperativa Melia perde horas com tarefas repetidas toda semana. Com a Honey, uma abelha operária, você primeiro redesenha o processo e só depois automatiza: gatilhos, regras, dados, APIs, falhas, RPA, plataformas, agentes de IA com aprovação humana, ROI e controles. São 12 mundos, 36 missões, um projeto final e certificado gratuito, em português e inglês, sem instalar nada. Tudo é simulado.</p>
     <p>Enchendo os favos…</p>
     <ol>
       <li><a href="aulas/01/">Processo: Mapear e simplificar processos</a> Essa etapa precisa existir?; Espera, retrabalho e carimbo; Simplificar antes de automatizar</li>
@@ -56,6 +62,7 @@
   </div>
 </main>
 <noscript><p class="carregando">O jogo precisa de JavaScript. As <a href="aulas/">aulas para ler</a> funcionam sem ele.</p></noscript>
-<script type="module" src="js/jogo/app.js"></script>
+<div id="anuncio" class="visualmente-oculto" aria-live="polite"></div>
+<script src="js/abrir.js"></script>
 </body>
 </html>

@@ -1,7 +1,9 @@
 name: Testes
 
 # Roda em todo pull request e na main: arquivos gerados em dia, contas e bancadas, sintaxe, e o jogo inteiro no Chromium
-# (36 missões, projeto, bancada livre, conta com Supabase simulado e acessibilidade no computador, no iPhone e em 320 px).
+# (36 missões, projeto, bancada livre, conta com Supabase simulado e acessibilidade no computador, no iPhone e em 320 px;
+# números nos dois idiomas, ordem das opções na tela, junção do progresso (XP, nome, projeto) as regressões do QA e a abertura em rede lenta (Slow 3G e GPRS);
+# layout: nenhum texto cortado, fora da janela ou com palavra partida, e nenhuma rolagem lateral escondida, em 1280, 390 e 320 px).
 on:
   push:
     branches: [main]
@@ -27,11 +29,14 @@ jobs:
         run: for f in js/*.js js/jogo/*.js testes/*.mjs; do node --experimental-default-type=module --check "$f"; done
       - name: Manifest, ruleset e conteúdo são JSON válido
         run: for f in manifest.webmanifest docs/github/ruleset-honeybee-auto.json conteudo/jogo.json conteudo/site.json; do python3 -m json.tool "$f" > /dev/null; done
-      - name: Modelos de fluxos.js, bancadas (o começo não cumpre as metas e a solução cumpre) textos nos dois idiomas e tabela/código iguais aos do esquema.sql
+      - name: Modelos de fluxos.js, bancadas (o começo não cumpre as metas e a solução cumpre) textos nos dois idiomas, tabela/código iguais aos do esquema.sql, números, ordem das opções e progresso
         run: |
           node --experimental-default-type=module testes/fluxos.mjs
           node --experimental-default-type=module testes/textos.mjs
           node testes/esquema.mjs
+          node --experimental-default-type=module testes/numeros.mjs
+          node --experimental-default-type=module testes/ordem.mjs
+          node --experimental-default-type=module testes/estado.mjs
       - name: Contador comum da Code Fauna (cópia vazia para os testes locais)
         # As páginas carregam /code-fauna/js/medicao.js, servido pelo hub em produção.
         # Aqui o servidor local serve só este repositório, então criamos um arquivo vazio no mesmo caminho.
@@ -45,3 +50,6 @@ jobs:
           node testes/jogo.mjs http://localhost:8765/
           node testes/conta.mjs http://localhost:8765/
           node testes/acessibilidade.mjs http://localhost:8765/
+          node testes/layout.mjs http://localhost:8765/
+          node testes/regressao.mjs http://localhost:8765/
+          node testes/lento.mjs

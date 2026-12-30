@@ -6,7 +6,9 @@
 //   lab         a bancada de contas (js/jogo/bancada.js), com metas
 //   numero      calcular um valor
 // Contextos (antes das opções): recibos, tabela, nota, ficha e fluxo.
-import { t, tx, L } from './i18n.js';
+import { t, tx, L, getLang } from './i18n.js';
+import { leituras, confere } from './numeros.js';
+import { ordemNaTela, chaveDe } from './ordem.js';
 import { h, s, rico, numeroBR } from './ui.js';
 
 // nome do grupo em caixa baixa e sem parêntese: “Projeto (temporário, resultado único)” vira “Projeto: temporário, resultado único”
@@ -15,6 +17,7 @@ const curtoGrupo = c => tx(c.nome).replace(/\s*[(:].*$/, '');
 import { bancada } from './bancada.js';
 
 let serie = 0;
+const seta = d => s('svg', { viewBox: '-8 -8 16 16', 'aria-hidden': 'true', focusable: 'false' }, s('path', { d: d < 0 ? 'M-6 3L0 -4 6 3' : 'M-6 -3L0 4 6 -3', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.2 }));
 const novoId = p => `${p}-${++serie}`;
 
 // ---------- contextos ----------
@@ -50,73 +53,62 @@ function fluxo(c) {
 }
 
 // ---------- fichas (rádio e caixa) ----------
-// A pergunta como lugar: o favo "?" no favo da colmeia solta um canal de mel até a célula de cada resposta (A, B, C);
-// a resposta é uma placa de cera presa à sua célula. O canal da escolhida se enche de mel. Os canais são desenho (SVG decorativo).
-const SVGNS = 'http://www.w3.org/2000/svg';
-function canais(cena, q, lista) {
-  const svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('class', 'fc-canais'); svg.setAttribute('aria-hidden', 'true');
-  const desenhar = () => {
-    const b = cena.getBoundingClientRect(); if (!b.width) return;
-    const qb = q.getBoundingClientRect(), sx = qb.left + qb.width / 2 - b.left, sy = qb.top + qb.height / 2 - b.top;
-    svg.setAttribute('viewBox', `0 0 ${b.width.toFixed(0)} ${b.height.toFixed(0)}`); svg.setAttribute('width', b.width.toFixed(0)); svg.setAttribute('height', b.height.toFixed(0));
-    svg.replaceChildren(...[...lista.querySelectorAll('.ficha')].flatMap(f => {
-      const lb = f.querySelector('.l').getBoundingClientRect(), ex = lb.left + lb.width / 2 - b.left, ey = lb.top + lb.height / 2 - b.top;
-      const lado = ex - sx > 70, d = lado ? `M${sx} ${sy}C${(sx + ex) / 2} ${sy} ${(sx + ex) / 2} ${ey} ${ex} ${ey}` : `M${sx} ${sy}C${sx} ${(sy + ey) / 2 + 20} ${sx} ${ey} ${ex} ${ey}`;
-      const cheio = f.querySelector('input').checked ? ' cheio' : '';
-      return ['fc-borda', 'fc-sulco', 'fc-mel'].map(c => { const pth = document.createElementNS(SVGNS, 'path'); pth.setAttribute('d', d); pth.setAttribute('class', c + cheio); return pth; });
-    }));
-  };
-  if ('ResizeObserver' in window) new ResizeObserver(desenhar).observe(cena);
-  lista.addEventListener('change', desenhar);
-  requestAnimationFrame(desenhar);
-  return { svg, desenhar };
-}
+// A pergunta é um nó de decisão do fluxograma: o losango "?" solta um ramo para cada opção (A, B, C); a opção é um terminal
+// com pontas de hexágono. O ramo da escolhida fica cheio; os outros, tracejados. Depois do acerto, cada opção errada mostra
+// "por que não" logo abaixo dela.
+const losango = (multi) => s('svg', { viewBox: '-24 -24 48 48', 'aria-hidden': 'true', focusable: 'false' }, s('path', { d: 'M0 -21L21 0 0 21-21 0Z', class: 'lz' }), s('text', { x: 0, y: 6, 'text-anchor': 'middle', class: 'lz-q' }, multi ? '✓' : '?'));
 function fichas(tipo, opcoes, nome, rotulo) {
   const lista = h('div', { class: 'fichas', role: tipo === 'radio' ? 'radiogroup' : 'group', 'aria-label': rotulo });
-  const inputs = opcoes.map((o, i) => {
-    const id = novoId('op');
+  // inputs[i] é a opção i do conteúdo (value = i); na tela elas aparecem na ordem de ordemNaTela, com as letras A, B, C da tela
+  const inputs = [], tela = ordemNaTela(chaveDe(opcoes), opcoes.length);
+  tela.forEach((i, pos) => {
+    const id = novoId('op'), o = opcoes[i], letra = 'ABCDEFG'[pos];
     const inp = h('input', { type: tipo, id, name: nome, value: String(i), class: 'visualmente-oculto' });
-    lista.append(h('label', { class: `ficha ficha-${tipo}`, for: id, 'data-op': 'ABCDEFG'[i] }, inp, h('span', { class: 'l', 'aria-hidden': 'true' }, h('b', {}, 'ABCDEFG'[i])), rico(o.texto, 'span', { class: 'ft' })));
-    return inp;
+    lista.append(h('div', { class: 'op' }, h('label', { class: `ficha ficha-${tipo}`, for: id, 'data-op': letra }, inp, h('span', { class: 'l', 'aria-hidden': 'true' }, letra), rico(o.texto, 'span', { class: 'ft' }), h('span', { class: 'marc' }))));
+    inputs[i] = inp;
   });
-  const q = h('span', { class: 'fc-q', 'aria-hidden': 'true' }, h('b', {}, '?'));
-  const cena = h('div', { class: 'fichas-cena' }, q, lista), C = canais(cena, q, lista);
-  cena.prepend(C.svg);
-  // a marcação só vira certa (célula cheia) ou errada (célula rachada, pingando) depois de verificar; mexeu de novo, volta a ser só marcada
+  inputs.tela = tela.map(i => inputs[i]);
+  const cena = h('div', { class: `fichas-cena ficha-${tipo}` }, h('div', { class: 'no-decisao', 'aria-hidden': 'true' }, losango(tipo !== 'radio'), h('span', { class: 'rotulo' }, tipo === 'radio' ? L('Decisão', 'Decision') : L('Decisão · várias saídas', 'Decision · several exits'))), lista);
+  // a marcação só vira certa ou errada depois de verificar; mexeu de novo, volta a ser só marcada
   lista.addEventListener('change', () => limparVeredito(lista));
   return { lista, inputs, cena };
 }
 const fichaDe = inp => inp.closest('.ficha');
-function limparVeredito(lista) { lista.querySelectorAll('.ficha').forEach(f => f.classList.remove('certa', 'errada')); }
+const VEREDITO = { certa: () => L('certo', 'right'), errada: () => L('não', 'no') };
+function marcar(inp, v) { const f = fichaDe(inp); f.classList.add(v); f.closest('.op').classList.add(v); f.querySelector('.marc').textContent = VEREDITO[v](); }
+function limparVeredito(lista) { lista.querySelectorAll('.ficha, .op').forEach(f => f.classList.remove('certa', 'errada')); lista.querySelectorAll('.marc').forEach(m => { m.textContent = ''; }); }
+function porQueNao(inputs, opcoes) {
+  inputs.forEach((x, i) => { const o = opcoes[i]; if (o.certa || !o.porque || x.checked) return; const op = x.closest('.op'); if (op.querySelector('.porque')) return; const pq = rico(o.porque, 'p', { class: 'porque' }); pq.prepend(h('span', { class: 'pq-rot' }, L('por que não', 'why not')), ' '); op.append(pq); });
+}
 
 // ---------- tipos ----------
 const TIPOS = {
   escolha(ex) {
     const { lista, inputs, cena } = fichas('radio', ex.opcoes, novoId('esc'), tx(ex.enunciado).replace(/`|\*/g, ''));
     return {
-      el: cena, focar: () => inputs[0],
+      el: cena, focar: () => inputs.tela[0],
       conferir() {
         const i = inputs.findIndex(x => x.checked);
         if (i < 0) return { vazio: t('escolhaUma') };
         const o = ex.opcoes[i];
-        limparVeredito(lista); fichaDe(inputs[i]).classList.add(o.certa ? 'certa' : 'errada');
-        return { ok: !!o.certa, porque: o.porque, detalhe: `opcao ${'ABCDEFG'[i]}` };
+        limparVeredito(lista); marcar(inputs[i], o.certa ? 'certa' : 'errada');
+        return { ok: !!o.certa, porque: o.porque, detalhe: `opcao ${'ABCDEFG'[i]}` }; // letra do conteúdo (a da tela muda)
       },
-      travar() { inputs.forEach(x => { x.disabled = true; }); },
+      travar() { inputs.forEach(x => { x.disabled = true; }); porQueNao(inputs, ex.opcoes); },
     };
   },
   multipla(ex) {
     const { lista, inputs, cena } = fichas('checkbox', ex.opcoes, novoId('mul'), tx(ex.enunciado).replace(/`|\*/g, ''));
     return {
-      el: h('div', {}, h('p', { class: 'instrucao' }, L('Marque todas as que valem.', 'Mark every one that applies.')), cena), focar: () => inputs[0],
+      el: h('div', {}, h('p', { class: 'instrucao' }, L('Marque todas as que valem.', 'Mark every one that applies.')), cena), focar: () => inputs.tela[0],
       conferir() {
         const marc = inputs.map(x => x.checked);
         if (!marc.some(Boolean)) return { vazio: t('escolhaAlgo') };
         const faltam = ex.opcoes.filter((o, i) => o.certa && !marc[i]).length;
         const sobram = ex.opcoes.filter((o, i) => !o.certa && marc[i]).length;
         limparVeredito(lista);
-        if (!faltam && !sobram) { inputs.forEach(x => { if (x.checked) fichaDe(x).classList.add('certa'); }); return { ok: true }; }
-        inputs.forEach((x, i) => { if (x.checked && !ex.opcoes[i].certa) fichaDe(x).classList.add('errada'); });
+        if (!faltam && !sobram) { inputs.forEach(x => { if (x.checked) marcar(x, 'certa'); }); return { ok: true }; }
+        inputs.forEach((x, i) => { if (x.checked && !ex.opcoes[i].certa) marcar(x, 'errada'); });
         const msg = [faltam ? L(`Falta marcar ${faltam}.`, `${faltam} still unmarked.`) : '', sobram ? L(`${sobram} marcada${sobram > 1 ? 's' : ''} não vale${sobram > 1 ? 'm' : ''}.`, `${sobram} marked one${sobram > 1 ? 's don\'t' : ' doesn\'t'} apply.`) : ''].join(' ').trim();
         return { ok: false, quase: faltam + sobram === 1, msg, detalhe: `faltam ${faltam} sobram ${sobram}` };
       },
@@ -135,7 +127,8 @@ const TIPOS = {
       return { fs, radios, it };
     });
     return {
-      el: h('div', { class: 'classificar' }, grupos.map(g => g.fs)), focar: () => grupos[0].radios[0].r,
+      // triagem: cada item corre por um fio até as células do favo (as categorias), com as células nomeadas no topo
+      el: (() => { const el = h('div', { class: 'classificar' }, h('div', { class: 'cl-cab', 'aria-hidden': 'true' }, h('span', { class: 'rotulo' }, L('Etapa', 'Step')), ex.categorias.map(c => h('span', { class: 'cl-cel' }, nomeGrupo(c)))), grupos.map(g => g.fs)); el.style.setProperty('--n', ex.categorias.length); return el; })(), focar: () => grupos[0].radios[0].r,
       conferir() {
         const esc = grupos.map(g => g.radios.find(x => x.r.checked)?.r.value);
         if (esc.some(v => !v)) return { vazio: t('classifiqueTodos') };
@@ -166,8 +159,8 @@ const TIPOS = {
     let travado = false;
     const pintar = (foco) => {
       lista.replaceChildren(...ordem.map((idx, pos) => {
-        const cima = h('button', { type: 'button', class: 'ord-btn', disabled: pos === 0 || travado, 'aria-label': `${t('ordemCima')}: ${tx(ex.itens[idx])}`, onclick: () => mover(pos, -1) }, h('span', { 'aria-hidden': 'true' }, '▲'));
-        const baixo = h('button', { type: 'button', class: 'ord-btn', disabled: pos === n - 1 || travado, 'aria-label': `${t('ordemBaixo')}: ${tx(ex.itens[idx])}`, onclick: () => mover(pos, 1) }, h('span', { 'aria-hidden': 'true' }, '▼'));
+        const cima = h('button', { type: 'button', class: 'ord-btn', disabled: pos === 0 || travado, 'aria-label': `${t('ordemCima')}: ${tx(ex.itens[idx])}`, onclick: () => mover(pos, -1) }, seta(-1));
+        const baixo = h('button', { type: 'button', class: 'ord-btn', disabled: pos === n - 1 || travado, 'aria-label': `${t('ordemBaixo')}: ${tx(ex.itens[idx])}`, onclick: () => mover(pos, 1) }, seta(1));
         return h('li', { class: 'ord-item' }, h('span', { class: 'ord-n', 'aria-hidden': 'true' }, String(pos + 1)), rico(ex.itens[idx], 'span', { class: 'ft' }), h('span', { class: 'ord-acoes' }, cima, baixo));
       }));
       if (foco) {
@@ -200,14 +193,13 @@ const TIPOS = {
     const id = novoId('num');
     const inp = h('input', { id, type: 'text', inputmode: 'decimal', autocomplete: 'off', class: 'num-campo', placeholder: L('digite um número', 'type a number') });
     return {
-      el: h('p', { class: 'num-linha' }, h('label', { for: id }, tx(ex.rotulo) || L('Sua resposta', 'Your answer')), h('span', { class: 'num-caixa' }, inp, ex.unidade ? h('span', { class: 'num-un' }, tx(ex.unidade)) : null)),
+      el: numFluxo(ex, h('p', { class: 'num-linha' }, h('label', { for: id }, tx(ex.rotulo) || L('Sua resposta', 'Your answer')), h('span', { class: 'num-caixa' }, inp, ex.unidade ? h('span', { class: 'num-un' }, tx(ex.unidade)) : null))),
       focar: () => inp,
       conferir() {
-        let bruto = inp.value.replace(/\s/g, '').replace('%', '');
-        if (/^-?\d{1,3}([.,]\d{3})+$/.test(bruto) && Math.abs(ex.resposta) >= 1000) bruto = bruto.replace(/[.,]/g, ''); // 25.088 ou 25,088 = vinte e cinco mil
-        const v = parseFloat(bruto.replace(',', '.'));
-        if (!isFinite(v)) return { vazio: t('digiteNumero') };
-        const ok = Math.abs(v - ex.resposta) <= (ex.tolerancia ?? 0.05) + 1e-9;
+        // "1.249,25", "1,249.25", "R$ 1.249,25", "98,6 %": a mesma leitura da bancada (numeros.js); "1.249" vale como mil ou como decimal
+        const vs = leituras(inp.value, getLang());
+        if (!vs.length) return { vazio: t('digiteNumero') };
+        const ok = confere(vs, ex);
         if (ok) return { ok: true };
         return { ok: false, porque: ex.dicaErro, detalhe: 'numero' };
       },
@@ -215,6 +207,23 @@ const TIPOS = {
     };
   },
 };
+
+// A conta como fluxo de três células: os números do enunciado, um rascunho livre (não vale nota) e a resposta.
+const UNID = '(?:%|min(?:utos?)?|h(?:oras?)?|dias?|days?|meses|m[eê]s|months?|semanas?|weeks?|segundos?|s|pedidos?|orders?|execuções|runs?|reais)';
+function numerosDo(texto) {
+  const limpo = String(texto || '').replace(/\*\*/g, '');
+  const achou = limpo.match(new RegExp(`(?:R\\$\\s?)?\\d[\\d.,]*(?:\\s?${UNID}(?![\\p{L}]))?`, 'gu')) || [];
+  return [...new Set(achou.map(x => x.trim().replace(/[.,]$/, '')))].slice(0, 8);
+}
+function numFluxo(ex, resposta) {
+  const nums = numerosDo(tx(ex.enunciado));
+  const rid = novoId('rasc');
+  const cel = (n, titulo, ...corpo) => h('li', { class: `nf-cel nf-${n}` }, h('p', { class: 'nf-tit' }, h('span', { class: 'nf-n', 'aria-hidden': 'true' }, String(n)), titulo), ...corpo);
+  return h('ol', { class: 'num-fluxo' },
+    nums.length ? cel(1, L('Os números do caso', 'The numbers in the case'), h('ul', { class: 'nf-dados' }, nums.map(x => h('li', null, x)))) : null,
+    cel(nums.length ? 2 : 1, h('label', { for: rid }, L('Rascunho', 'Scratch pad')), h('textarea', { id: rid, class: 'nf-rascunho', rows: '3', spellcheck: 'false', 'aria-describedby': rid + '-d' }), h('small', { id: rid + '-d' }, L('Só para você fazer a conta. Não vale nota e não fica guardado.', 'Just for working it out. Not graded and not saved.'))),
+    cel(nums.length ? 3 : 2, L('A resposta', 'The answer'), resposta));
+}
 
 export function montarExercicio(ex) {
   const tipo = TIPOS[ex.tipo];

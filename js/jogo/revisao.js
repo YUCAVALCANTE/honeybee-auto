@@ -1,7 +1,7 @@
 // Honeybee.auto: revisão espaçada (caixas de Leitner) com os cartões das missões já concluídas.
 // Acertar de primeira empurra o cartão para mais longe (1, 3, 7, 16 e 35 dias); errar a traz de volta para amanhã.
-import { t, tx, L } from './i18n.js';
-import { h, rico, anunciar, limpar, mundo } from './ui.js';
+import { t, tx, L, nomeMundo } from './i18n.js';
+import { h, rico, anunciar, limpar, mundo, enunciado, origem } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { montarExercicio, contexto } from './exercicios.js';
@@ -35,7 +35,7 @@ export function telaRevisao(C, raiz) {
   const dev = itensDevidos(C);
   const treino = !dev.length;
   const fila = (treino ? itensDisponiveis(C).sort(() => Math.random() - 0.5) : dev).slice(0, POR_SESSAO);
-  const F = abrirFoco(raiz, { rotuloFechar: L('Fechar a revisão', 'Close the review') });
+  const F = abrirFoco(raiz, { rotuloFechar: L('Fechar a revisão', 'Close the review'), classe: 'foco-curto' });
   const vivo = guia(limpar, rico), dizer = vivo.dizer;
   F.lado.append(vivo.el);
   if (!fila.length) {
@@ -48,7 +48,7 @@ export function telaRevisao(C, raiz) {
   }
   let i = 0, acertos = 0;
   function mostrar() {
-    F.progresso(i / fila.length);
+    F.progresso(i / fila.length, { atual: i + 1, total: fila.length });
     const it = fila[i];
     const x = montarExercicio(it.ex);
     const ret = h('div', { class: 'retorno', hidden: true, tabindex: '0' });
@@ -57,7 +57,7 @@ export function telaRevisao(C, raiz) {
     limpar(F.corpo).append(
       mw ? mundo(mw.numero, 'pronto', 'mob-mini') : null,
       h('p', { class: 'kicker' }, `${t('revisao')}${treino ? L(' · treino livre', ' · free practice') : ''} · ${i + 1}/${fila.length}`, ' · ', tx(C.missoes[it.mid].titulo)),
-      rico(it.ex.enunciado, 'h1', { tabindex: '-1' }), (it.ex.contexto || []).map(contexto), x.el, ret);
+      ...enunciado(it.ex.enunciado), (it.ex.contexto || []).map(contexto), x.el, ret, mw ? origem(mw.numero, nomeMundo(mw.numero), tx(C.missoes[it.mid].titulo)) : null);
     dizer(L('Puxe pela memória. Sem pressa.', 'Dig into your memory. No rush.'));
     const b = h('button', { type: 'button', class: 'btn laranja', onclick: () => {
       const r = x.conferir();
@@ -86,7 +86,7 @@ export function telaRevisao(C, raiz) {
     { F.corpo.querySelector('h1').focus({ preventScroll: true }); scrollTo({ top: 0 }); }
   }
   function fim() {
-    F.progresso(1);
+    F.progresso(1, { atual: fila.length, total: fila.length, fim: true, concluido: L('Revisão feita', 'Review done') });
     if (!treino) E.concluirRevisao(); else E.registrarAtividade();
     som.fim();
     limpar(F.corpo).append(h('p', { class: 'kicker' }, t('revisao')), h('h1', { tabindex: '-1' }, L('Revisão feita', 'Review done')),

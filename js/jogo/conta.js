@@ -25,7 +25,21 @@ const CHAVE_SESSAO = 'sb-mssudkzjvzbbdnlwnxso-auth-token';
 
 let sb = null, U = null, ativos = null, situacao = 'fora', envioT = null, aoMudar = () => {}, carregadoPara = null, lido = false;
 // lido: o progresso da nuvem já foi lido e juntado nesta sessão. Sem isso, nada é gravado por cima dele.
-// situacao: 'fora' | 'carregando' | 'dentro' | 'erro'
+// situacao: 'fora' | 'carregando' | 'sincronizando' | 'dentro' | 'erro'. "dentro" (sincronizado) só depois de a conta
+// confirmar a leitura e a gravação; a conta que não responde em ESPERA_CONTA vira "erro", com aviso na tela.
+export const ESPERA_CONTA = 8000;
+let aoMudarJanela = null, novaTentativa = null;
+const comPrazo = q => Promise.race([Promise.resolve(q).catch(e => ({ error: e })), new Promise(ok => { setTimeout(ok, ESPERA_CONTA, { error: 'tempo' }); })]);
+function mudar(sit) {
+  const antes = situacao; situacao = sit;
+  const aviso = document.getElementById('aviso-conta');
+  if (sit === 'erro' && U) {
+    if (!aviso) document.getElementById('app')?.before(h('p', { id: 'aviso-conta', class: 'aviso-faixa', role: 'status' }, L('A conta não respondeu. Seu progresso continua salvo neste aparelho e vai para a conta quando ela voltar.', 'Your account did not respond. Your progress is still saved on this device and will go to your account when it is back.')));
+    clearTimeout(novaTentativa); novaTentativa = setTimeout(() => { if (U && situacao === 'erro') enviar(); }, 30000);
+  } else aviso?.remove();
+  aoMudarJanela?.();
+  if (antes !== sit) aoMudar();
+}
 
 export const usuario = () => U;
 export const nomeUsuario = () => U ? (U.user_metadata?.full_name || U.user_metadata?.name || U.user_metadata?.user_name || U.email || '') : '';
@@ -63,11 +77,14 @@ async function conectar() {
 
 async function provedoresAtivos() {
   if (ativos) return ativos;
+  // Sem resposta em 2,5 s (conta fora do ar, rede bloqueada), segue com os três: a janela nunca fica parada.
+  const corte = new AbortController(), t = setTimeout(() => corte.abort(), 2500);
   try {
-    const r = await fetch(`${NUVEM.url}/auth/v1/settings`, { headers: { apikey: NUVEM.chave } });
+    const r = await fetch(`${NUVEM.url}/auth/v1/settings`, { headers: { apikey: NUVEM.chave }, signal: corte.signal });
     const j = await r.json();
     ativos = NUVEM.provedores.filter(p => j.external?.[p]);
   } catch { ativos = null; }
+  clearTimeout(t);
   return ativos;
 }
 
@@ -80,30 +97,57 @@ async function entrou(ses) {
   if (!ses) { U = null; carregadoPara = null; situacao = 'fora'; aoMudar(); return; }
   if (carregadoPara === ses.user.id) return; // o mesmo login chega por mais de um caminho
   carregadoPara = ses.user.id;
-  U = ses.user; situacao = 'dentro';
+  U = ses.user; situacao = 'sincronizando';
   limparEndereco();
   lido = false;
-  await enviar();
   aoMudar();
+  await enviar();
 }
 
-// Lê a linha da pessoa e junta com o que está no aparelho. Se falhar, a próxima gravação tenta de novo.
+// Lê a linha da pessoa e junta com o que está no aparelho. Lê de novo antes de toda gravação: assim um aparelho que
+// ficou aberto não apaga da nuvem o que outro fez. Se a leitura falhar, nada é gravado por cima da conta.
+// Devolve { existe, atualizado, dados } ou null. Se a junção trouxe algo novo, avisa a tela (aoMudar).
 async function ler() {
-  const { data, error } = await sb.from(TABELA).select('dados').eq('user_id', U.id).maybeSingle();
-  if (error || !U) return false;
+  const quem = U.id;
+  const { data, error } = await comPrazo(sb.from(TABELA).select('dados, atualizado').eq('user_id', quem).maybeSingle());
+  if (error || !U || U.id !== quem) return null;
   lido = true;
-  E.juntarProgresso(data?.dados);
-  return true;
+  const antes = JSON.stringify(E.progresso());
+  E.juntarProgresso(data?.dados, true, U.id);
+  if (JSON.stringify(E.progresso()) !== antes) aoMudar();
+  return { existe: !!data, atualizado: data?.atualizado ?? null, dados: data?.dados ?? null };
 }
 
-async function enviar() {
-  if (!sb || !U) return;
-  if (!lido && !await ler()) { if (situacao !== 'erro') { situacao = 'erro'; aoMudar(); } return; }
-  if (!U) return;
-  const { error } = await sb.from(TABELA).upsert({ user_id: U.id, dados: E.progresso(), atualizado: new Date().toISOString() });
-  const antes = situacao;
-  situacao = error ? 'erro' : 'dentro';
-  if (antes !== situacao) aoMudar();
+// Gravação condicional: só grava se a linha ainda é a que foi lida (mesmo "atualizado"). Se outro aparelho gravou no
+// meio, a condição falha: lê de novo, junta e tenta outra vez (até 3 vezes). Quando a conta não devolve a linha gravada,
+// uma leitura de conferência garante que o que este aparelho tem ficou na conta.
+// Devolve true só quando a conta confirmou a gravação. Uma gravação por vez (fila).
+let fila = Promise.resolve(true);
+function enviar() { const vez = fila.then(enviarJa, enviarJa); fila = vez.catch(() => false); return vez; }
+async function enviarJa() {
+  if (!sb || !U) return false;
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    const lida = await ler();
+    if (!lida) { if (U) mudar('erro'); return false; }
+    if (!U) return false;
+    const quem = U.id, linha = { dados: E.progresso(), atualizado: new Date().toISOString() };
+    const q = lida.existe && lida.atualizado
+      ? sb.from(TABELA).update(linha).eq('user_id', quem).eq('atualizado', lida.atualizado).select('atualizado')
+      : lida.existe ? sb.from(TABELA).upsert({ user_id: quem, ...linha }).select('atualizado')
+        : sb.from(TABELA).insert({ user_id: quem, ...linha }).select('atualizado');
+    const { data, error } = await comPrazo(q);
+    if (!U || U.id !== quem) return false;
+    if (error) { if (error.code === '23505' || error.code === 'PGRST116') continue; mudar('erro'); return false; } // outro aparelho criou a linha no meio
+    if (Array.isArray(data) && !data.length) continue;                                                          // outro aparelho gravou no meio
+    if (!Array.isArray(data)) {
+      const { data: conf, error: e2 } = await comPrazo(sb.from(TABELA).select('dados').eq('user_id', quem).maybeSingle());
+      if (!e2 && conf && !E.contem(conf.dados)) continue;
+    }
+    mudar('dentro');
+    return true;
+  }
+  mudar('erro');
+  return false;
 }
 
 // Chamado na abertura do jogo. Só conecta se já houver sessão (daqui ou de outro jogo) ou se a pessoa está voltando do login.
@@ -131,14 +175,23 @@ async function entrar(p) {
   await sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: location.origin + location.pathname, ...(p === 'azure' ? { scopes: 'email' } : {}) } });
 }
 
-async function sair() {
+// Sai da conta. O progresso deste aparelho só é tirado daqui depois que a conta confirmou que ele foi gravado.
+// Se a conta não confirmar em 6 s (sem internet, fora do ar), não sai: devolve 'sem-resposta' para a janela oferecer
+// "sair mantendo o progresso neste aparelho" (ficar = true), que sai sem apagar nada daqui.
+export const ESPERA_SAIR = 6000;
+async function sair(ficar = false) {
   clearTimeout(envioT);
-  if (sb && U) await enviar();
+  const salvo = !ficar && sb && U ? await Promise.race([enviar(), new Promise(ok => { setTimeout(ok, ESPERA_SAIR, false); })]) : false;
+  if (!salvo && !ficar) return 'sem-resposta';
   U = null; carregadoPara = null; situacao = 'fora';
-  E.limparProgresso();
-  if (sb) await sb.auth.signOut().catch(() => {});
+  if (salvo) E.limparProgresso(); else E.esquecerNome(); // o nome do certificado nunca fica para a próxima pessoa
+  const r = sb ? await Promise.race([sb.auth.signOut().catch(e => ({ error: e })), new Promise(ok => { setTimeout(ok, 3000, { error: 'tempo' }); })]) : null;
+  if (r?.error) { try { localStorage.removeItem(CHAVE_SESSAO); } catch { /* sem armazenamento */ } } // sem rede, a biblioteca guardaria a sessão
   aoMudar();
+  return salvo ? 'salvo' : 'mantido';
 }
+export const contaConectada = () => !!(sb && U);
+export function gravarAgora() { clearTimeout(envioT); return enviar(); }
 
 function baixarDados() {
   const dados = {
@@ -224,38 +277,63 @@ export function abrirConta() {
 
   if (U) {
     let confirmar = false;
-    const estado = h('p', { class: 'small', role: 'status' }, situacao === 'erro'
+    const frase = () => (situacao === 'erro'
       ? L('Não deu para sincronizar agora. O progresso continua salvo neste aparelho.', 'Could not sync right now. Your progress is still saved on this device.')
-      : L('Progresso sincronizado com a conta.', 'Progress synced with your account.'));
+      : situacao === 'dentro' ? L('Progresso sincronizado com a conta.', 'Progress synced with your account.')
+        : L('Sincronizando com a conta…', 'Syncing with your account…'));
+    const estado = h('p', { class: 'small', role: 'status' }, frase());
+    // a frase acompanha a conta enquanto a janela está aberta (nunca "sincronizado" antes da confirmação)
+    let ultima = situacao;
+    aoMudarJanela = () => { if (!dlg.isConnected) { aoMudarJanela = null; return; } if (situacao !== ultima && !estado.hasAttribute('data-fixo')) { ultima = situacao; estado.textContent = frase(); } };
     const aviso = h('p', { class: 'small aviso-apagar', hidden: true }, L('Isto apaga a conta Code Fauna inteira, com o progresso de todos os jogos e os certificados. Não dá para desfazer.', 'This deletes the whole Code Fauna account, with progress in every game and the certificates. It cannot be undone.'));
     const apagar = h('button', { class: 'btn perigo mini', type: 'button', onclick: async () => {
       if (!confirmar) { confirmar = true; apagar.textContent = matchMedia('(pointer: coarse)').matches ? L('Tem certeza? Toque de novo para apagar', 'Are you sure? Tap again to delete') : L('Tem certeza? Clique de novo para apagar', 'Are you sure? Click again to delete'); aviso.hidden = false; return; }
       apagar.disabled = true;
       if (await apagarConta()) { anunciar(L('Conta apagada.', 'Account deleted.')); fechar(); aoMudar(); }
-      else { apagar.disabled = false; estado.textContent = L('Não deu para apagar agora. Tente de novo.', 'Could not delete right now. Try again.'); }
+      else { apagar.disabled = false; estado.dataset.fixo = ''; estado.textContent = L('Não deu para apagar agora. Tente de novo.', 'Could not delete right now. Try again.'); }
     } }, L('Apagar minha conta', 'Delete my account'));
+    const manter = h('button', { class: 'btn branco mini manter', type: 'button', hidden: true, onclick: async () => {
+      await sair(true); anunciar(L('Você saiu. Seu progresso continua neste aparelho.', 'You signed out. Your progress stays on this device.')); fechar();
+    } }, L('Sair mantendo o progresso neste aparelho', 'Sign out and keep the progress on this device'));
     corpo.append(
       h('p', {}, L('Conectado como', 'Signed in as'), ' ', h('b', {}, nomeUsuario() || L('sem nome', 'no name')), U.app_metadata?.provider ? ` (${NOME_PROV[U.app_metadata.provider] || U.app_metadata.provider})` : ''),
       estado,
       h('div', { class: 'acoes esq' },
-        h('button', { class: 'btn branco mini', type: 'button', onclick: async () => { await sair(); anunciar(L('Você saiu.', 'You signed out.')); fechar(); } }, L('Sair', 'Sign out')),
+        h('button', { class: 'btn branco mini', type: 'button', onclick: async e => {
+          const b = e.currentTarget; b.disabled = true; estado.dataset.fixo = ''; estado.textContent = L('Gravando na conta antes de sair…', 'Saving to your account before signing out…');
+          const r = await sair(); b.disabled = false;
+          if (r === 'salvo') { anunciar(L('Você saiu. Seu progresso está guardado na conta.', 'You signed out. Your progress is saved in your account.')); fechar(); return; }
+          estado.textContent = L('A conta não confirmou a gravação. Seu progresso continua neste aparelho.', 'Your account did not confirm the save. Your progress stays on this device.');
+          estado.setAttribute('role', 'alert'); manter.hidden = false; manter.focus();
+        } }, L('Sair', 'Sign out')),
         h('button', { class: 'btn branco mini', type: 'button', onclick: baixarDados }, L('Baixar meus dados', 'Download my data'))),
-      h('hr'), aviso, apagar);
+      manter, h('hr'), aviso, apagar);
     return;
   }
 
-  const lista = h('div', { class: 'provedores', role: 'group', 'aria-label': L('Entrar com', 'Sign in with') }, h('p', { class: 'small' }, L('Carregando…', 'Loading…')));
+  // os botões aparecem na hora (nunca uma janela parada em "carregando"); quando a conta responde, some o que não estiver ligado
+  const lista = h('div', { class: 'provedores', role: 'group', 'aria-label': L('Entrar com', 'Sign in with') });
+  const falha = h('p', { class: 'small aviso-conta', role: 'alert', hidden: true });
+  const botao = p => h('button', { class: `btn creme provedor prov-${p}`, type: 'button', 'data-prov': p, onclick: async e => {
+    const b = e.currentTarget; b.disabled = true;
+    falha.hidden = true;
+    try { await entrar(p); } catch {
+      b.disabled = false;
+      falha.textContent = L('Não deu para abrir o login agora. Confira a internet e tente de novo. Você pode continuar jogando sem conta.', 'Could not open the sign-in right now. Check your connection and try again. You can keep playing without an account.');
+      falha.hidden = false;
+    }
+  } }, MARCAS[p](), L(`Entrar com ${NOME_PROV[p]}`, `Sign in with ${NOME_PROV[p]}`));
+  lista.append(...(ativos && ativos.length ? ativos : NUVEM.provedores).map(botao));
   corpo.append(
     h('p', {}, L('Não precisa de conta para jogar. Entrando, o progresso fica salvo na nuvem, você continua em outro aparelho e pode emitir o certificado com código de validação. É a mesma conta dos outros jogos da Code Fauna.', 'You do not need an account to play. Signing in saves your progress in the cloud, lets you continue on another device and issue the certificate with a verification code. It is the same account as the other Code Fauna games.')),
-    lista,
+    lista, falha,
     h('p', { class: 'small' }, L('Guardamos só o seu progresso neste jogo. Dá para baixar ou apagar tudo quando quiser.', 'We only store your progress in this game. You can download or delete everything whenever you like.')));
+  queueMicrotask(() => lista.querySelector('button')?.focus());
   provedoresAtivos().then(at => {
-    // Se não deu para saber quais estão ligados, mostra os três; o Supabase avisa se algum não estiver.
-    const provs = at && at.length ? at : NUVEM.provedores;
-    lista.replaceChildren(...provs.map(p => h('button', { class: `btn creme provedor prov-${p}`, type: 'button', onclick: async e => {
-      const b = e.currentTarget; b.disabled = true;
-      try { await entrar(p); } catch { b.disabled = false; anunciar(L('Não deu para entrar agora.', 'Could not sign in right now.')); }
-    } }, MARCAS[p](), L(`Entrar com ${NOME_PROV[p]}`, `Sign in with ${NOME_PROV[p]}`))));
-    lista.querySelector('button')?.focus();
+    // se não deu para saber quais estão ligados, ficam os três; o login avisa se algum não estiver
+    if (!at || !at.length) return;
+    const tinhaFoco = lista.contains(document.activeElement);
+    lista.querySelectorAll('button[data-prov]').forEach(b => { if (!at.includes(b.dataset.prov)) b.remove(); });
+    if (tinhaFoco && !lista.contains(document.activeElement)) lista.querySelector('button')?.focus();
   });
 }

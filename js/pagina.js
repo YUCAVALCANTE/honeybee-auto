@@ -1,6 +1,11 @@
 // Honeybee.auto: idioma das páginas de leitura (ementa, aulas e 404) e a pequena bancada de mexer da ementa:
 // de quanto em quanto tempo consultar? Mais consultas custam mais execuções; menos consultas atrasam os pedidos.
-import { idiomaInicial, setLang, getLang, L } from './jogo/i18n.js';
+import { idiomaInicial, setLang, getLang, L, t } from './jogo/i18n.js';
+import { h } from './jogo/ui.js';
+import { icone } from './jogo/icones.js';
+import * as E from './jogo/estado.js';
+import { abrirAjustes, aplicarAjustes } from './jogo/ajustes.js';
+import { botaoConta, iniciarConta } from './jogo/conta.js';
 import { fluxo } from './jogo/fluxos.js';
 const num = v => v.toLocaleString(getLang() === 'en' ? 'en-US' : 'pt-BR', { maximumFractionDigits: 0 });
 const DIA = { horizonte: 1440, eventos: [130, 455, 610, 700, 1010, 1330].map((t, i) => ({ id: `p${i}`, t })) };
@@ -21,8 +26,17 @@ function pintar() {
   // em português fica o título completo da página (é o que a busca mostra); em inglês, o do topo da página
   const h = document.querySelector('h1'); document.title = l === 'pt' || !h ? TITULO : `${[...h.querySelectorAll(`[data-l=${l}]`)].map(x => x.textContent).join(' ')} · Honeybee.auto`;
   pintarProva();
+  montarTopo();
 }
+// o mesmo topo do jogo: ajustes e conta ao lado do idioma
+const lugarTopo = document.querySelector('[data-topo-js]');
+function montarTopo() {
+  if (!lugarTopo) return;
+  lugarTopo.replaceChildren(h('button', { type: 'button', class: 'botao-icone', 'aria-label': t('ajustes'), onclick: () => abrirAjustes({ trocarIdioma: l => { setLang(l, true); pintar(); }, aoApagar: () => {} }) }, icone('engrenagem')), botaoConta());
+}
+E.carregar(); aplicarAjustes();
 setLang(idiomaInicial());
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang, true); pintar(); }));
 prova?.querySelector('input').addEventListener('input', pintarProva);
 pintar();
+iniciarConta(montarTopo);
