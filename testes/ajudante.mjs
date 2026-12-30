@@ -5,15 +5,18 @@ import { fileURLToPath } from 'url';
 export const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const C = JSON.parse(fs.readFileSync(path.join(RAIZ, 'conteudo/jogo.json'), 'utf8'));
 const tx = (o, l = 'pt') => typeof o === 'string' ? o : o[l];
-const limpa = s => s.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+const limpa = s => s.replace(/\u2011/g, '-').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+
+// a opção i do conteúdo, onde quer que ela esteja na tela (a ordem na tela é embaralhada: js/jogo/ordem.js)
+export const opcao = (onde, i) => onde.locator(`.fichas label:has(input[value="${i}"])`);
 
 export async function responder(p, ex, certo = true) {
   const corpo = p.locator('.foco-corpo');
   if (ex.tipo === 'escolha') {
     const i = ex.opcoes.findIndex(o => o.certa === certo);
-    await corpo.locator('.fichas label').nth(i).click();
+    await opcao(corpo, i).click();
   } else if (ex.tipo === 'multipla') {
-    for (const [i, o] of ex.opcoes.entries()) if (o.certa) await corpo.locator('.fichas label').nth(i).click();
+    for (const [i, o] of ex.opcoes.entries()) if (o.certa) await opcao(corpo, i).click();
   } else if (ex.tipo === 'classificar') {
     for (const [i, it] of ex.itens.entries()) {
       let k = ex.categorias.findIndex(c => c.id === it.cat);
@@ -81,7 +84,7 @@ export async function fazerProjeto(p, base, qual = 0, aoPasso) {
       continue;
     }
     const melhor = d.opcoes.reduce((m, o, i) => o.pontos > d.opcoes[m].pontos ? i : m, 0);
-    await p.locator('.foco-corpo .fichas label').nth(melhor).click();
+    await opcao(p.locator('.foco-corpo'), melhor).click();
     await botao(p, 'Registrar').click();
   }
   await p.locator('.parecer').waitFor();

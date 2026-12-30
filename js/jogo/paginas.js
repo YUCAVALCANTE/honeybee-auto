@@ -1,7 +1,8 @@
 // Honeybee.auto: telas de leitura (a abelha de verdade) e a bancada livre: uma semana de pedidos da cooperativa
 // para ligar e desligar as peças do motor de fluxos, sem metas. O que se mexe na bancada livre fica só neste aparelho.
 import { t, L } from './i18n.js';
-import { h, limpar, rico, rodape } from './ui.js';
+import { h, limpar, rico, rodape, bicho, nomeQuem, ESPECIE } from './ui.js';
+import { pranchaHoney } from './prancha.js';
 import * as E from './estado.js';
 import { bancada } from './bancada.js';
 import { inicial } from './fluxos.js';
@@ -16,8 +17,9 @@ export function telaAbelha(raiz) {
     [L('Abelhas africanizadas, com franqueza', 'Africanised bees, frankly'), L('A maior parte das abelhas *Apis* do Brasil é africanizada: mistura das europeias com africanas trazidas em 1956 para pesquisa, cujos enxames escaparam no ano seguinte. Defendem a colmeia com mais vigor. Enxame não se mexe sem apicultor.', 'Most *Apis* bees in Brazil are Africanised: a mix of European bees and African ones brought in 1956 for research, whose swarms escaped the following year. They defend the hive more vigorously. A swarm is not to be touched without a beekeeper.')],
     [L('Quem mais está na história', 'Who else is in the story'), L('A **jataí** (*Tetragonisca angustula*) é uma abelha sem ferrão nativa; guardas pairam na entrada do ninho conferindo quem chega, como a Jade confere acessos. A **mamangava** (*Xylocopa*) é grande e cava o ninho na madeira, como o Gui, que quer fazer tudo sozinho. O **beija-flor-tesoura** (*Eupetomena macroura*), da Dona Neide, é comum nas cidades brasileiras e defende as flores do seu território.', 'The **jataí** (*Tetragonisca angustula*) is a native stingless bee; guards hover at the nest entrance checking who arrives, just as Jade checks access. The **carpenter bee** (*Xylocopa*) is large and digs its nest in wood, like Gui, who wants to do everything himself. The **swallow-tailed hummingbird** (*Eupetomena macroura*), Dona Neide, is common in Brazilian cities and defends the flowers in its territory.')],
     [L('O que é inventado', 'What is made up'), L('A Cooperativa Melia, as plataformas “Favo Flow”, “Enxame” e “Cera Low-code” e todos os números das missões são fictícios. Abelhas de verdade não preenchem planilha.', 'The Melia Co-op, the platforms “Favo Flow”, “Enxame” and “Cera Low-code” and every number in the missions are fictional. Real bees don\'t fill in spreadsheets.')]];
-  limpar(raiz).append(h('div', { class: 'pagina' }, voltar(), h('article', { class: 'papel' }, h('p', { class: 'kicker' }, 'Apis mellifera'), h('h1', { tabindex: '-1' }, t('abelha')), h('div', { class: 'por-topo' }, h('img', { src: 'img/honey-firme.webp', alt: '', width: 600, height: 450 })),
-    V.map(([a, b]) => h('section', { class: 'verbete' }, h('h2', {}, a), rico(b)))), rodape()));
+  limpar(raiz).append(h('div', { class: 'pagina' }, voltar(), h('article', { class: 'papel' }, h('p', { class: 'kicker' }, 'Apis mellifera'), h('h1', { tabindex: '-1' }, t('abelha')), pranchaHoney('prancha-abelha'),
+    V.map(([a, b], i) => h('section', { class: 'verbete' }, h('h2', {}, h('span', { class: 'vb-n', 'aria-hidden': 'true' }, String(i + 1).padStart(2, '0')), a), rico(b),
+      i === 4 ? h('ul', { class: 'turma-pr' }, ['gui', 'jade', 'neide'].map(q => h('li', {}, h('figure', { class: 'fala-fig' }, bicho(q)), h('b', {}, nomeQuem(q)), h('small', {}, h('i', {}, ESPECIE[q]))))) : null))), rodape()));
   raiz.querySelector('h1').focus();
 }
 

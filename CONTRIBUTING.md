@@ -20,7 +20,7 @@
 - Conta refeita em `testes/fluxos.mjs`: na bancada, o cenário inicial não cumpre as metas e a solução cumpre todas.
 - Controle: cortar aprovação humana, registro ou alerta é decisão perigosa. A simulação para, mostra o risco e nunca vira piada.
 - Nenhuma empresa, marca, plataforma ou pessoa real. APIs, telas e IA são sempre simuladas e avisadas como tal. Sem indicação de ferramenta nem promessa de economia.
-- A Honeybee é uma *Apis mellifera*: expressões novas partem do mesmo desenho, em `ferramentas/arte/bichos.py`.
+- A Honey é uma *Apis mellifera*: expressões novas partem do mesmo desenho, em `ferramentas/arte2/abelha.py` (Gui, Jade e Dona Neide em `ferramentas/arte2/bichos.py`); depois rode `python3 ferramentas/arte2/montar.py`.
 
 O currículo segue o [GDD do Honeybee.auto](https://github.com/YUCAVALCANTE/code-fauna/blob/main/docs/gdd/honeybee-auto.md).
 

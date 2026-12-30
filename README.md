@@ -1,10 +1,10 @@
-![Honeybee, a abelha de cera e papel, ao lado de um favo em que o mel corre de célula em célula e do nome Honeybee.auto](img/og.jpg)
+![Honeybee desenhada como prancha técnica, em grafite e âmbar, dentro de um hexágono, ao lado do nome Honeybee.auto](img/og.jpg)
 
 # Honeybee.auto
 
 **Trabalhe melhor, em equipe.** · *Work smarter, together.*
 
-Jogo gratuito para aprender **automação de processos** com Honeybee, uma abelha (*Apis mellifera*) da Cooperativa Melia, uma colmeia inventada que perde horas com tarefas repetidas toda semana. Faz parte da [Code Fauna](https://yucavalcante.com/code-fauna/).
+Jogo gratuito para aprender **automação de processos** com Honey, uma abelha (*Apis mellifera*) da Cooperativa Melia, uma colmeia inventada que perde horas com tarefas repetidas toda semana. Faz parte da [Code Fauna](https://yucavalcante.com/code-fauna/).
 
 [Jogar](https://yucavalcante.com/honeybee-auto/) · [Ementa](https://yucavalcante.com/honeybee-auto/ementa/) · [Aulas para ler](https://yucavalcante.com/honeybee-auto/aulas/) · [In English](#in-english)
 
@@ -34,10 +34,20 @@ HTML, CSS e JavaScript puros, sem etapa de build. O conteúdo é escrito em Pyth
 | `ferramentas/ato1.py` a `ato4.py`, `projeto_final.py` | missões e projeto, em PT e EN |
 | `ferramentas/gerar_conteudo.py` | gera `conteudo/jogo.json` |
 | `ferramentas/gerar_paginas.py` | gera `index.html`, `ementa/`, `aulas/` e `404.html` |
-| `ferramentas/arte/` | a arte de cera e papel, desenhada por código |
+| `ferramentas/arte2/` | a arte em prancha técnica (colmeia hexagonal, fluxogramas, âmbar e grafite), desenhada por código: `python3 ferramentas/arte2/montar.py` refaz todas as imagens de `img/` |
 | `js/jogo/fluxos.js` | os modelos de processo, fluxo, ROI e plataforma, em funções puras |
 | `js/jogo/favos.js`, `js/jogo/bancada.js` | o favo, a lista e os números de cada bancada |
 | `supabase/esquema.sql` | tabela do progresso para quem usa a conta opcional |
+
+## Fontes
+
+As fontes ficam em `fontes/`, servidas do próprio site, todas sob a [SIL Open Font License 1.1](https://openfontlicense.org):
+
+| Fonte | Uso |
+| --- | --- |
+| Jost | títulos |
+| Atkinson Hyperlegible Next | texto |
+| IBM Plex Mono | rótulos e números de prancha |
 
 ## Testes
 
@@ -55,7 +65,7 @@ node testes/acessibilidade.mjs http://localhost:8765/
 
 ## In English
 
-**Honeybee.auto** is a free game that teaches **process automation** with Honeybee, a honeybee in a made-up cooperative hive. Twelve worlds, 36 missions and a final project go from mapping a process and cutting useless steps to triggers, rules, data mapping, webhooks, safe retries, UI automation, AI with human approval, honest ROI and a flow someone else can maintain. Every bench turns the flow into a honeycomb, with the same numbers in a list and a table. Play at <https://yucavalcante.com/honeybee-auto/?lang=en>.
+**Honeybee.auto** is a free game that teaches **process automation** with Honey, a honeybee in a made-up cooperative hive. Twelve worlds, 36 missions and a final project go from mapping a process and cutting useless steps to triggers, rules, data mapping, webhooks, safe retries, UI automation, AI with human approval, honest ROI and a flow someone else can maintain. Every bench turns the flow into a honeycomb, with the same numbers in a list and a table. Play at <https://yucavalcante.com/honeybee-auto/?lang=en>.
 
 ## Licença
 

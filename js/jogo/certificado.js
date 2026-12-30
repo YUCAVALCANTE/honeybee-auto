@@ -5,7 +5,8 @@ import { t, L, getLang } from './i18n.js';
 import { h, anunciar, limpar, rodape } from './ui.js';
 import * as E from './estado.js';
 import { usuario, nomeUsuario, abrirConta, emitirCertificado, carregarAjudanteCert } from './conta.js';
-import { calcularConquistas, selo } from './conquistas.js';
+import { calcularConquistas, selo, CONQUISTAS } from './conquistas.js';
+const CONQ_PROJETO = CONQUISTAS.find(c => c.id === 'projeto');
 
 // O curso fecha com todas as missões e, se o conteúdo tiver projeto final, com ele aprovado (missoes['projeto-final'])
 export const cursoCompleto = C => C.ordem.every(id => E.estado().missoes[id]?.concluida) && (!C.projeto || !!E.estado().missoes[C.projeto.id]?.concluida);
@@ -26,22 +27,25 @@ export function telaCertificado(C, raiz) {
   const titulo = L('Certificado', 'Certificate');
 
   const projetoFalta = C.projeto && !st.missoes[C.projeto.id]?.concluida;
-  const bloqueado = falta => h('section', { class: 'papel cert-falta' }, h('img', { src: 'img/selos/projeto.webp', alt: '', width: 160, height: 160 }), h('p', { class: 'fim-xp' }, falta));
+  const bloqueado = (falta, ...resto) => h('section', { class: 'papel cert-falta' }, selo(CONQ_PROJETO, false), h('div', { class: 'cf-tx' }, h('p', { class: 'fim-xp' }, falta), ...resto));
+  // o favo de progresso: os 12 mundos e o projeto final, cada célula cheia conforme as missões feitas
+  const favo = () => h('ol', { class: 'cert-favo', 'aria-label': L(`Progresso: ${feitas} de ${total} missões`, `Progress: ${feitas} of ${total} missions`) },
+    C.mundos.map(m => { const k = m.missoes.filter(id => st.missoes[id]?.concluida).length, nn = String(m.numero).padStart(2, '0');
+      return h('li', { class: k === m.missoes.length ? 'cheia' : k ? 'meia' : 'vazia' }, h('span', { class: 'cfv-cel', 'aria-hidden': 'true' }, h('img', { src: `img/glifo-${nn}.svg`, alt: '', width: 34, height: 34 })), h('span', { class: 'cfv-tx' }, h('b', {}, `${t('mundo', { n: m.numero })}`), ` ${k}/${m.missoes.length}`)); }),
+    C.projeto ? h('li', { class: `cfv-proj ${projetoFalta ? 'vazia' : 'cheia'}` }, h('span', { class: 'cfv-cel', 'aria-hidden': 'true' }, h('img', { src: 'img/glifo-projeto.svg', alt: '', width: 34, height: 34 })), h('span', { class: 'cfv-tx' }, h('b', {}, t('projeto')), projetoFalta ? L(' a fazer', ' to do') : ' ✓')) : null);
   if (feitas === total && projetoFalta) {
     limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
       h('h1', { tabindex: '-1' }, titulo),
-      bloqueado(L('Falta o projeto final', 'Only the final project left')),
-      h('p', { class: 'lead' }, L(`Você concluiu as ${total} missões. Falta o projeto final, aprovado com ${C.projeto.minimo} de 100 pontos. No fim, a Honeybee confere e assina.`, `You've completed all ${total} missions. The final project is left, passed with ${C.projeto.minimo} out of 100 points. At the end, Honeybee checks it and signs it.`)),
-      h('div', { class: 'acoes esq' }, h('a', { class: 'btn laranja', href: '#/projeto' }, L('Fazer o projeto final', 'Do the final project')))));
+      bloqueado(L('Falta o projeto final', 'Only the final project left'), h('p', { class: 'lead' }, L(`Você concluiu as ${total} missões. Falta o projeto final, aprovado com ${C.projeto.minimo} de 100 pontos. No fim, a Honey confere e assina.`, `You've completed all ${total} missions. The final project is left, passed with ${C.projeto.minimo} out of 100 points. At the end, Honey checks it and signs it.`))), favo(),
+      h('div', { class: 'acoes esq' }, h('a', { class: 'btn laranja', href: '#/projeto' }, L('Fazer o projeto final', 'Do the final project')))), rodape());
     return;
   }
   if (feitas < total) {
     limpar(raiz).append(h('article', { class: 'pagina-cert envelope' }, voltar,
       h('h1', { tabindex: '-1' }, titulo),
-      bloqueado(L(`falta${total - feitas > 1 ? 'm' : ''} ${total - feitas} ${total - feitas > 1 ? 'missões' : 'missão'}`, `${total - feitas} mission${total - feitas > 1 ? 's' : ''} left`)),
-      h('p', { class: 'lead' }, L(`Você concluiu ${feitas} de ${total} missões. O certificado sai quando as ${total} estiverem concluídas${C.projeto ? ' e o projeto final for aprovado' : ''}.`, `You have completed ${feitas} of ${total} missions. The certificate is available once all ${total} are complete${C.projeto ? ' and the final project is passed' : ''}.`)),
-      h('p', { class: 'small' }, L('Com a conta Code Fauna, ele vem com um código e um QR code que qualquer pessoa pode conferir.', 'With a Code Fauna account, it comes with a code and a QR code anyone can verify.')),
-      h('div', { class: 'acoes esq' }, h('a', { class: 'btn laranja', href: '#/' }, L('Seguir a jornada', 'Continue the journey')))));
+      bloqueado(L(`falta${total - feitas > 1 ? 'm' : ''} ${total - feitas} ${total - feitas > 1 ? 'missões' : 'missão'}`, `${total - feitas} mission${total - feitas > 1 ? 's' : ''} left`), h('p', { class: 'lead' }, L(`Você concluiu ${feitas} de ${total} missões. O certificado sai quando as ${total} estiverem concluídas${C.projeto ? ' e o projeto final for aprovado' : ''}.`, `You have completed ${feitas} of ${total} missions. The certificate is available once all ${total} are complete${C.projeto ? ' and the final project is passed' : ''}.`)),
+      h('p', { class: 'small' }, L('Com a conta Code Fauna, ele vem com um código e um QR code que qualquer pessoa pode conferir.', 'With a Code Fauna account, it comes with a code and a QR code anyone can verify.'))), favo(),
+      h('div', { class: 'acoes esq' }, h('a', { class: 'btn laranja', href: '#/' }, L('Seguir a jornada', 'Continue the journey')))), rodape());
     return;
   }
 
@@ -105,14 +109,17 @@ export function telaCertificado(C, raiz) {
 
   const conquistas = calcularConquistas(C, st).filter(c => c.ganha);
   const certificado = h('section', { class: 'certificado', 'aria-labelledby': 'cert-h' },
-    h('p', { class: 'cert-marca' }, 'Code Fauna · Honeybee.auto'),
+    h('span', { class: 'cert-canto cc-a', 'aria-hidden': 'true' }), h('span', { class: 'cert-canto cc-b', 'aria-hidden': 'true' }),
+    h('p', { class: 'cert-marca' }, h('img', { src: 'img/marca.svg', alt: '', width: 28, height: 28 }), h('span', { class: 'cm-tx' }, 'Code Fauna · Honeybee.auto')),
     h('h2', { id: 'cert-h' }, L('Certificado de conclusão', 'Certificate of completion')),
     h('p', { class: 'cert-texto' }, L('Certificamos que', 'This certifies that'), ' ', nomeTxt, ' ',
-      L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Honeybee.auto · Automação de processos, com o projeto final “${C.projeto ? C.projeto.titulo.pt : ''}”${notaProjeto ? ` (${notaProjeto} de 100 pontos)` : ''}.`,
-        `completed all ${total} missions across the ${C.mundos.length} worlds of Honeybee.auto · Process automation, with the final project “${C.projeto ? C.projeto.titulo.en : ''}”${notaProjeto ? ` (${notaProjeto} out of 100 points)` : ''}.`)),
+      L(`concluiu as ${total} missões dos ${C.mundos.length} mundos de Honeybee.auto\u00a0· Automação de processos, com o projeto final “${C.projeto ? C.projeto.titulo.pt.replace(/^(\S+) (\S+)/, '$1\u00a0$2') : ''}”${notaProjeto ? ` (${notaProjeto}\u00a0de\u00a0100\u00a0pontos)` : ''}.`,
+        `completed all ${total} missions across the ${C.mundos.length} worlds of Honeybee.auto\u00a0· Process automation, with the final project “${C.projeto ? C.projeto.titulo.en.replace(/^(\S+) (\S+)/, '$1\u00a0$2') : ''}”${notaProjeto ? ` (${notaProjeto}\u00a0out of\u00a0100\u00a0points)` : ''}.`)),
+    // os 12 mundos como um fluxo só, que termina no projeto final
+    h('ol', { class: 'cert-fluxo', 'aria-hidden': 'true' }, C.mundos.map(m => h('li', {}, h('img', { src: `img/mundo-${String(m.numero).padStart(2, '0')}.svg`, alt: '', width: 120, height: 120 }))), h('li', { class: 'cf-fim' }, h('img', { src: 'img/projeto.svg', alt: '', width: 120, height: 120 }))),
     h('p', { class: 'cert-temas' }, L('Mapa as-is e to-be · gatilhos por evento, agenda e consulta · ações e parâmetros · regras e tabelas de decisão · mapeamento e normalização de dados · APIs e webhooks · repetição, idempotência e fila de erros · RPA e seus limites · comparação de plataformas · agentes de IA com aprovação humana · ROI e payback · permissões, registros e manutenção', 'As-is and to-be maps · event, scheduled and polling triggers · actions and parameters · rules and decision tables · data mapping and normalisation · APIs and webhooks · retries, idempotency and error queues · RPA and its limits · comparing platforms · AI agents with human approval · ROI and payback · permissions, logs and maintenance')),
     carga, h('p', { class: 'cert-data' }, dataLonga(quando)), validacao,
-    h('div', { class: 'cert-pe' }, h('img', { src: 'img/retrato-honey-feliz.webp', alt: '', width: 200, height: 200 }), h('p', { class: 'cert-assina' }, h('b', {}, 'Honeybee'), h('small', {}, L('abelha operária e arquiteta de fluxos da Cooperativa Melia', 'worker bee and flow architect of the Melia Co-op'))), h('img', { src: 'img/selos/projeto.webp', alt: '', width: 160, height: 160 })));
+    h('div', { class: 'cert-pe' }, h('figure', { class: 'fala-fig cert-honey', 'aria-hidden': 'true' }, h('img', { src: 'img/honey.svg', alt: '', width: 300, height: 290 })), h('p', { class: 'cert-assina' }, h('b', {}, 'Honey'), h('small', {}, L('abelha operária e arquiteta de fluxos da Cooperativa Melia', 'worker bee and flow architect of the Melia Co-op'))), h('img', { class: 'cert-lacre', src: 'img/projeto.svg', alt: '', width: 120, height: 120 })));
 
   pintarNome();
   if (st.certificado?.codigo) mostrarCodigo(st.certificado);

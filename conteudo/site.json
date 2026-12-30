@@ -40,8 +40,8 @@
    "en": "Process automation"
   },
   "lead": {
-   "pt": "A Cooperativa Melia perde horas com tarefas repetidas toda semana. Com a Honeybee, uma abelha operária, você primeiro redesenha o processo e só depois automatiza, com gatilhos, regras, tratamento de falhas e uma pessoa aprovando o que importa.",
-   "en": "The Melia Co-op loses hours every week to repetitive tasks. With Honeybee, a worker bee, you redesign the process first and only then automate it, with triggers, rules, failure handling and a person approving what matters."
+   "pt": "A Cooperativa Melia perde horas com tarefas repetidas toda semana. Com a Honey, uma abelha operária, você primeiro redesenha o processo e só depois automatiza, com gatilhos, regras, tratamento de falhas e uma pessoa aprovando o que importa.",
+   "en": "The Melia Co-op loses hours every week to repetitive tasks. With Honey, a worker bee, you redesign the process first and only then automate it, with triggers, rules, failure handling and a person approving what matters."
   }
  },
  "widget": {
@@ -505,7 +505,7 @@
  },
  "personagens": [
   {
-   "nome": "Honeybee",
+   "nome": "Honey",
    "arte": "p-honeybee",
    "cor": "#f2b134",
    "papel": {

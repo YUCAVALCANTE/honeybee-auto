@@ -1,18 +1,18 @@
 // Honeybee.auto: tela focada das missões, da revisão e do teste "Já sei um pouco" (o mesmo jeito do Coral.py e do Silk.web):
 // topo com "‹ Code Fauna", a marca, a barra de progresso e o ✕; conteúdo no centro; botões fixos na barra de baixo.
 import { L } from './i18n.js';
-import { h, limpar } from './ui.js';
+import { h, s, limpar, marca } from './ui.js';
 
-export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
+export function abrirFoco(raiz, { fechar = '#/', rotuloFechar, classe = '' } = {}) {
   document.body.classList.add('em-foco');
   // um só indicador de progresso: a régua de passos com o rótulo "PASSO n/N" (ou a fita contínua, quando não há passos)
   const barra = h('i');
   const rotulo = h('span', { class: 'fb-rot', 'aria-hidden': 'true' });
   const trilho = h('span', { class: 'fb-trilho' }, barra);
-  const caixa = h('div', { class: 'foco-barra', role: 'progressbar', 'aria-label': L('Progresso da missão', 'Mission progress'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, rotulo, trilho);
+  const caixa = h('div', { class: 'foco-barra', role: 'progressbar', 'aria-label': L('Progresso da missão', 'Mission progress'), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0', hidden: true }, rotulo, trilho);
   const corpo = h('div', { class: 'foco-corpo' });
-  // a cabeceira fica dentro da colmeia: a Honeybee pousada na moldura com o balão, e as palavras novas penduradas no telhado
-  const lado = h('aside', { class: 'cabeceira', 'aria-label': L('Honeybee e as palavras novas', 'Honeybee and the new words') });
+  // a cabeceira fica dentro da colmeia: a Honey pousada na moldura com o balão, e as palavras novas penduradas no telhado
+  const lado = h('aside', { class: 'cabeceira', 'aria-label': L('Honey, o retorno e as palavras novas', 'Honey, feedback and new words') });
   const botoes = h('div', { class: 'piso-botoes' });
   const piso = h('div', { class: 'piso-dentro' }, botoes);
   // sair no meio da missão pede confirmação num diálogo próprio (nada de window.confirm); o progresso fica salvo
@@ -34,16 +34,17 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
     ficar.focus();
   };
   const cf = h('a', { class: 'voltar-cf', href: '/code-fauna/', 'aria-label': L('Voltar para a Code Fauna', 'Back to Code Fauna') }, h('span', { 'aria-hidden': 'true' }, '‹'), h('span', { class: 'vt', 'aria-hidden': 'true' }, ' Code Fauna'));
-  const x = h('a', { class: 'foco-fechar', href: fechar, 'aria-label': rotuloFechar || L('Fechar e voltar ao mapa', 'Close and go back to the map') }, h('span', { 'aria-hidden': 'true' }, '✕'));
+  const x = h('a', { class: 'foco-fechar', href: fechar, 'aria-label': rotuloFechar || L('Fechar e voltar ao mapa', 'Close and go back to the map') },
+    s('svg', { viewBox: '-12 -12 24 24', 'aria-hidden': 'true', focusable: 'false' }, s('path', { d: 'M-7 -7L7 7M7 -7L-7 7', stroke: 'currentColor', 'stroke-width': 2.2 })));
   cf.addEventListener('click', confirmar(L('Sair para a Code Fauna', 'Go to Code Fauna')));
   x.addEventListener('click', confirmar(L('Sair para o mapa', 'Go to the map')));
-  // a cena: a moldura de madeira; dentro, a colmeia (tampa, caixa, favo e pés) sobre o chão, com tudo dentro dela.
-  // O topo e a barra de baixo são as réguas da moldura; só o meio rola, então nada se esconde atrás delas.
-  const palco = h('div', { class: 'palco' }, h('div', { class: 'colmeia' }, h('div', { class: 'caderno' }, lado, corpo)), h('div', { class: 'chao', 'aria-hidden': 'true' }));
-  limpar(raiz).append(h('div', { class: 'foco' },
+  // a prancha: à esquerda a pergunta sobre papel; à direita a coluna de grafite com a Honey, a fala dela e o retorno.
+  // O topo e a barra de baixo ficam fixos; só o meio rola, então nada se esconde atrás deles.
+  const palco = h('div', { class: 'palco' }, h('div', { class: 'folha' }, corpo, lado));
+  limpar(raiz).append(h('div', { class: `foco ${classe}` },
     h('header', { class: 'foco-topo' },
       cf,
-      h('span', { class: 'marca' }, 'Honeybee.auto'),
+      marca('span'),
       caixa,
       x),
     palco,
@@ -61,6 +62,7 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
     progresso(frac, passos) {
       const p = Math.max(0.03, Math.min(1, frac)); // uma ponta de fita já no começo: a barra nunca parece um campo vazio
       caixa.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+      caixa.hidden = !(passos && passos.total);   // um só desenho de progresso: a cadeia de hexágonos (sem passos, nada)
       if (passos && passos.total) {
         // um disco por passo: os feitos ganham cor; atual 0 = ainda na abertura do projeto
         const { atual, total, fim, concluido } = passos;
@@ -71,10 +73,10 @@ export function abrirFoco(raiz, { fechar = '#/', rotuloFechar } = {}) {
           rotulo.replaceChildren(`${total}\u00a0${L('passos', 'steps')}`);
           caixa.setAttribute('aria-valuetext', `${total} ${L('passos', 'steps')}, ${L('nenhum feito', 'none done')}`);
         } else {
-          rotulo.replaceChildren(h('span', { class: 'fb-palavra' }, `${palavra}${fim ? ' · ' : ' '}`), `${fim ? '✓\u00a0' : ''}${atual}/${total}`);
+          rotulo.replaceChildren(h('span', { class: 'fb-palavra' }, `${palavra}${fim ? ' · ' : ' '}`), `${fim ? '✓\u00a0' : ''}${atual}\u00a0${fim ? '/' : L('de', 'of')}\u00a0${total}`);
           caixa.setAttribute('aria-valuetext', fim ? `${palavra}, ${total}/${total}` : `${palavra} ${atual} ${L('de', 'of')} ${total}`);
         }
-        trilho.replaceChildren(...Array.from({ length: total }, (_, k) => h('span', { class: `fb-passo${fim || k + 1 < atual ? ' feito' : k + 1 === atual ? ' atual' : ''}` }, String(k + 1))));
+        trilho.replaceChildren(...Array.from({ length: total }, (_, k) => h('span', { class: `fb-passo${fim || k + 1 < atual ? ' feito' : k + 1 === atual ? ' atual' : ''}` })));
         return;
       }
       caixa.classList.remove('por-passos', 'concluida');

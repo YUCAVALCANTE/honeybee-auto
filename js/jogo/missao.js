@@ -1,17 +1,17 @@
 // Honeybee.auto: uma missão inteira em tela focada.
 // Abertura (o caso e a ideia) → etapas → situação nova (transferência) → regra para o caderno → resultado e próxima missão.
 import { t, tx, L, nomeMundo } from './i18n.js';
-import { h, rico, ricoBlocos, fala, anunciar, limpar, mundo as celula } from './ui.js';
+import { h, rico, ricoBlocos, fala, anunciar, limpar, mundo as celula, enunciado, telaAviso } from './ui.js';
 import * as E from './estado.js';
 import { abrirFoco } from './foco.js';
 import { montarExercicio, contexto } from './exercicios.js';
 import { guia } from './mascote.js';
 import { som } from './sons.js';
 import { ev } from './metricas.js';
-import { dominio, liberada } from './progresso.js';
+import { dominio, liberada, proximaMissao } from './progresso.js';
 import { idsGanhas, novasDesde, avisoNovas } from './conquistas.js';
 
-const XP_ETAPA = 10, XP_TRANSF = 20, XP_MISSAO = 25;
+const { etapa: XP_ETAPA, transf: XP_TRANSF, missao: XP_MISSAO } = E.XP; // a tabela fica em estado.js, que também deriva o XP na junção
 const FALAS_OK = [
   () => L('Boa! Esse porquê volta nas próximas missões.', 'Nice! That reason comes back in later missions.'),
   () => L('Testou, comparou, concluiu. É assim que se desenha um fluxo.', 'You tested, compared and concluded. That\'s how a flow is designed.'),
@@ -28,41 +28,44 @@ const falaLab = (ex, n) => ({
 }[ex.modelo] || L('Sem pressa. Uma peça de cada vez.', 'No rush. One piece at a time.'));
 const avisoSimulado = () => h('p', { class: 'lembrete' }, h('b', {}, L('Só na simulação: ', 'Simulation only: ')), t('avisoSimulado'));
 
-// o fim: a célula do mundo se enche de mel de verdade (sobe até a fração feita); cheia, o mel escorre pelo canal até a próxima
-// célula e a turma comemora em volta. Com "reduzir movimento" aparece direto o estado final.
+// o fim: a prancha do mundo. As três células das missões dentro da célula do mundo; a da missão de agora se enche de âmbar.
+// Mundo cheio: a célula inteira fica âmbar, a seta do fluxograma liga à próxima e a turma aparece em volta.
+// Com "reduzir movimento" aparece direto o estado final.
 const NS = 'http://www.w3.org/2000/svg';
 const sv = (tag, at = {}, ...f) => { const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) el.setAttribute(k, v); el.append(...f); return el; };
 const hexP = (x, y, r) => Array.from({ length: 6 }, (_, k) => { const a = Math.PI / 180 * (60 * k - 90); return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
-let serieFim = 0;
-function cenaFim(n, feitas, total, pronto) {
-  let mel;
-  const id = `fim${++serieFim}`, cx = 200, cy = 160, r = 128, topo = cy - r, alto = 2 * r, nivel = topo + alto * (1 - feitas / total);
-  const svg = sv('svg', { class: 'fim-svg', viewBox: '0 0 560 320', 'aria-hidden': 'true' },
-    sv('defs', {}, sv('clipPath', { id: `${id}-c` }, sv('polygon', { points: hexP(cx, cy, r - 6) })), sv('clipPath', { id: `${id}-p` }, sv('polygon', { points: hexP(470, 238, 50) }))),
-    sv('polygon', { class: 'fim-aro', points: hexP(cx, cy, r + 10) }),
-    sv('polygon', { class: 'fim-cera', points: hexP(cx, cy, r - 6) }),
-    sv('image', { href: `img/mundo-${String(n).padStart(2, '0')}.webp`, x: cx - r * 1.02, y: cy - r * .93, width: r * 2.04, height: r * 1.86, 'clip-path': `url(#${id}-c)`, class: 'fim-motivo' }),
-    sv('g', { 'clip-path': `url(#${id}-c)` }, mel = sv('g', { class: 'fim-mel' },
-      sv('rect', { x: cx - r, y: nivel, width: 2 * r, height: alto + 20 }),
-      sv('path', { class: 'fim-onda', d: `M${cx - r} ${nivel}q${r / 4} -10 ${r / 2} 0t${r / 2} 0t${r / 2} 0t${r / 2} 0` }))),
-    sv('polygon', { class: 'fim-borda', points: hexP(cx, cy, r - 6) }));
-  mel.style.setProperty('--de', `${(alto * (feitas / total)).toFixed(0)}px`); // pelo CSSOM (a CSP não aceita atributo style)
-  if (pronto) {
-    const canal = `M${cx + r * .78} ${cy + r * .5}C${cx + r + 30} ${cy + r * .62} 380 250 ${470 - 54} 240`;
-    svg.append(sv('path', { class: 'fim-sulco-b', d: canal }), sv('path', { class: 'fim-sulco', d: canal }), sv('path', { class: 'fim-corre', d: canal }),
-      sv('polygon', { class: 'fim-aro', points: hexP(470, 238, 58) }), sv('polygon', { class: 'fim-cera', points: hexP(470, 238, 50) }),
-      sv('g', { 'clip-path': `url(#${id}-p)` }, sv('rect', { class: 'fim-mel2', x: 410, y: 262, width: 120, height: 60 })),
-      sv('polygon', { class: 'fim-borda', points: hexP(470, 238, 50) }),
-      sv('path', { class: 'fim-gota', d: `M${cx + r * .62} ${cy + r * .62}c6 10 9 15 9 20a9 9 0 0 1 -18 0c0 -5 3 -10 9 -20z` }));
+// A cena do fim: a célula do mundo com as três missões dentro. No fim do mundo, a seta leva à próxima célula e a turma
+// está na cena, pousada numa fileira de três células do favo embaixo do fluxo.
+function cenaFim(n, feitas, total, pronto, proximo) {
+  const cx = 190, cy = 170, r = 132;
+  const svg = sv('svg', { class: 'fim-svg', viewBox: pronto ? '0 0 640 452' : `${cx - 160} 0 320 344`, 'aria-hidden': 'true' });
+  svg.append(sv('polygon', { class: `fim-mundo-cel${pronto ? ' cheia' : ''}`, points: hexP(cx, cy, r) }), sv('polygon', { class: 'fim-fio', points: hexP(cx, cy, r - 9) }));
+  const pos = [[cx - 47, cy + 34], [cx + 47, cy + 34], [cx, cy - 48]];
+  for (let k = 0; k < total; k++) {
+    const [x, y] = pos[k % 3], st = k < feitas - 1 ? 'feita' : k === feitas - 1 ? 'feita agora' : 'falta';
+    svg.append(sv('polygon', { class: `fim-m ${st}`, points: hexP(x, y, 40) }), sv('text', { x, y: y + 7, class: 'fim-m-n' }, String(k + 1)));
   }
-  const fig = (src, cls, w, hh) => h('img', { class: `fim-bicho ${cls}`, src: `img/${src}.webp`, alt: '', width: w, height: hh });
-  return h('figure', { class: 'fim-cena', 'aria-hidden': 'true' }, svg, fig('honey-comemora', 'fim-honey', 600, 450),
-    pronto ? [fig('gui', 'fim-gui', 400, 400), fig('neide', 'fim-neide', 400, 400), fig('jade-voa', 'fim-jade', 240, 200)] : null);
+  svg.append(sv('text', { x: cx, y: cy + r + 30, class: 'fim-rot' }, `${String(n).padStart(2, '0')} · ${nomeMundo(n)}`));
+  if (pronto) {
+    const px = 490, x1 = cx + r * .87 + 6, x2 = px - 60 * .87 - 14;
+    svg.append(sv('path', { class: 'fim-seta', d: `M${x1} ${cy}H${x2}` }), sv('path', { class: 'fim-ponta', d: `M${x2 + 10} ${cy}l-12 -7v14z` }),
+      sv('path', { class: 'fim-losango', d: `M${(x1 + x2) / 2} ${cy - 11}l11 11-11 11-11-11z` }),
+      sv('polygon', { class: `fim-prox${proximo ? '' : ' final'}`, points: hexP(px, cy, 60) }));
+    if (proximo) svg.append(sv('image', { href: `img/glifo-${String(proximo).padStart(2, '0')}.svg`, x: px - 30, y: cy - 30, width: 60, height: 60 }), sv('text', { x: px, y: cy + 92, class: 'fim-rot' }, `${String(proximo).padStart(2, '0')} · ${nomeMundo(proximo)}`));
+    else svg.append(sv('text', { x: px, y: cy + 6, class: 'fim-m-n' }, L('projeto', 'project')));
+    // a turma pousada no favo: três células coladas, embaixo do fluxo, longe dos rótulos
+    const ty = 404, tr = 42, tx0 = 340 - tr * Math.sqrt(3);
+    [['neide', 64, 56], ['gui', 64, 54], ['jade', 62, 48]].forEach(([q, w, hh], k) => {
+      const x = tx0 + k * tr * Math.sqrt(3);
+      svg.append(sv('polygon', { class: 'fim-turma-cel', points: hexP(x, ty, tr) }), sv('image', { class: 'fim-bicho', href: `img/${q}.svg`, x: x - w / 2, y: ty - hh / 2, width: w, height: hh }));
+    });
+  }
+  return h('figure', { class: `fim-cena${pronto ? ' com-turma' : ''}`, 'aria-hidden': 'true' }, svg);
 }
 
 export function telaMissao(C, raiz, id) {
   const mi = C.missoes[id];
-  if (!mi || !liberada(C, id)) { location.hash = '#/'; return; }
+  if (!mi || !liberada(C, id)) { missaoFechada(C, raiz, id); return; }
   const mundo = C.mundos[mi.mundo - 1], nn = String(mundo.numero).padStart(2, '0');
   const reg = E.missao(id);
   const passos = ['abertura', ...mi.etapas.map((_, i) => i), 'transf', 'regra'], total = passos.length;
@@ -71,7 +74,7 @@ export function telaMissao(C, raiz, id) {
   const retomou = passo > 0, ganhasAntes = idsGanhas(C, E.estado());
   const F = abrirFoco(raiz, { fechar: `#/mundo/${mundo.numero}` });
   const G = guia(limpar, rico), dizer = G.dizer, reagir = G.reagir;
-  const palavras = mi.termos?.length ? h('details', { class: 'palavras' }, h('summary', {}, t('termos')), h('dl', {}, mi.termos.map(x => h('div', {}, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span')))))) : null;
+  const palavras = mi.termos?.length ? h('details', { class: 'palavras' }, h('summary', {}, h('span', { class: 'pv-t' }, t('termos')), h('span', { class: 'pv-n' }, `${mi.termos.length} ${mi.termos.length === 1 ? L('termo', 'term') : L('termos', 'terms')}`), h('span', { class: 'pv-abre', 'aria-hidden': 'true' })), h('dl', {}, mi.termos.map(x => h('div', {}, h('dt', {}, tx(x.t)), h('dd', {}, rico(x.d, 'span')))))) : null;
   F.lado.append(G.el, palavras || '');
   ev('licao_inicio', { licao: id });
 
@@ -84,13 +87,14 @@ export function telaMissao(C, raiz, id) {
     passo = n; E.salvarPasso(id, Math.min(passo, total - 1));
     F.progresso(passo / total, { atual: passo + 1, total }); som.pagina();
     const p = passos[passo];
+    F.lado.querySelectorAll('.retorno').forEach(r => r.remove());
     F.pedirConfirmacao(p !== 'abertura');
     if (palavras) palavras.open = p === 'abertura' && matchMedia('(min-width: 701px)').matches;
     if (p === 'abertura') abertura(); else if (p === 'transf') exercicio(mi.transf, true); else if (p === 'regra') regra(); else exercicio(mi.etapas[p], false, p);
   }
 
   function abertura() {
-    limpar(F.corpo).append(h('div', { class: 'cena-topo' }, celula(mundo.numero)), kicker(L(`missão ${mundo.missoes.indexOf(id) + 1}`, `mission ${mundo.missoes.indexOf(id) + 1}`)), h('h1', { tabindex: '-1' }, tx(mi.titulo)),
+    limpar(F.corpo).append(h('div', { class: 'cena-topo' }, celula(mundo.numero)), kicker(L(`missão ${mundo.missoes.indexOf(id) + 1}`, `mission ${mundo.missoes.indexOf(id) + 1}`)), h('h1', { tabindex: '-1' }, tx(mi.titulo)),
       fala(mi.quem, rico(mi.abertura)), mi.aparte ? fala(mi.aparte.quem, rico(mi.aparte.texto)) : null,
       h('section', { class: 'ideia' }, h('h2', {}, t('ideia')), ricoBlocos(mi.ideia)), SIMULADO.has(mundo.numero) ? avisoSimulado() : null);
     dizer(retomou ? t('retomando') : L('Leia o caso com calma. Quando quiser, comece.', 'Read the case at your own pace. Start when you like.')); reagir('aponta');
@@ -100,14 +104,15 @@ export function telaMissao(C, raiz, id) {
 
   function exercicio(ex, transf, indice) {
     const x = montarExercicio(ex), lab = ex.tipo === 'lab';
-    const retorno = h('div', { class: 'retorno', hidden: true, tabindex: '0' }); // a folha pode rolar: alcançável pelo teclado
+    const retorno = h('div', { class: 'retorno', hidden: true, tabindex: '0', 'aria-label': L('Retorno', 'Feedback') }); // pode rolar: alcançável pelo teclado
     let pista = 0, demo = false, resolvido = false, certeza = null;
     const n = ex.pistas.length;
     const certezaEl = lab ? null : h('fieldset', { class: 'certeza', hidden: true }, h('legend', {}, t('certeza')),
       [1, 2, 3].map(k => { const i = `cz-${k}`; return h('label', { for: i, class: 'cz' }, h('input', { type: 'radio', name: 'certeza', id: i, value: String(k), class: 'visualmente-oculto', onchange: () => { certeza = k; } }), h('span', {}, t(`certeza${k}`))); }));
-    limpar(F.corpo).append(kicker(transf ? t('casoNovo') : null), rico(ex.enunciado, 'h1', { tabindex: '-1' }), transf ? h('p', { class: 'sub' }, t('casoNovoTx')) : null,
+    limpar(F.corpo).append(kicker(transf ? t('casoNovo') : null), ...enunciado(ex.enunciado), transf ? h('p', { class: 'sub' }, t('casoNovoTx')) : null,
       ex.apoio ? rico(ex.apoio, 'p', { class: 'apoio' }) : null, (ex.contexto || []).map(contexto), x.el,
-      certezaEl, retorno);
+      certezaEl, lab ? retorno : null);
+    if (!lab) F.lado.querySelector('.guia').after(retorno); // o retorno fica na coluna da Honey, logo abaixo dela
     // a pergunta de certeza só aparece depois que a pessoa mexe na resposta (uma coisa de cada vez)
     if (certezaEl) ['change', 'input', 'click'].forEach(e => x.el.addEventListener(e, () => { if (!resolvido && certezaEl.hidden) { certezaEl.hidden = false; requestAnimationFrame(() => mostrar(certezaEl)); } }));
     reagir(lab || ex.tipo === 'numero' ? 'pensa' : null);
@@ -116,7 +121,7 @@ export function telaMissao(C, raiz, id) {
 
     const rotDica = () => (pista < n ? t('dicaN', { a: pista + 1, b: n }) : t('exemplo'));
     const dica = k => h('div', { class: 'retorno-dica' }, h('b', {}, L(`Dica ${k + 1}: `, `Hint ${k + 1}: `)), rico(ex.pistas[k], 'span'));
-    const caixaDicas = h('div', { class: 'dicas', role: 'status' }); retorno.before(caixaDicas);
+    const caixaDicas = h('div', { class: 'dicas', role: 'status' }); if (lab) retorno.before(caixaDicas); else F.corpo.append(caixaDicas);
     const bDica = botao(rotDica(), 'creme', () => {
       if (pista < n) { caixaDicas.append(dica(pista)); pista++; bDica.textContent = rotDica(); reagir('pensa'); }
       else { demo = true; caixaDicas.append(h('div', { class: 'raciocinio' }, h('p', { class: 'rac-tit' }, t('exemplo')), ricoBlocos(ex.explica))); bDica.disabled = true; }
@@ -188,7 +193,7 @@ export function telaMissao(C, raiz, id) {
     const pronto = feitas === mundo.missoes.length, falta = mundo.missoes.length - feitas;
     F.progresso(1, { atual: total, total, fim: true, concluido: pronto ? L('Mundo concluído', 'World complete') : L('Missão concluída', 'Mission complete') });
     limpar(F.corpo).append(h('div', { class: `fim${pronto ? ' fim-mundo' : ''}` },
-      cenaFim(mundo.numero, feitas, mundo.missoes.length, pronto),
+      cenaFim(mundo.numero, feitas, mundo.missoes.length, pronto, mundo.numero < C.mundos.length ? mundo.numero + 1 : null),
       h('p', { class: 'fim-xp' }, xpGanho ? h('b', {}, t('fimXp', { n: xpGanho })) : h('span', {}, L('Sem XP novo', 'No new XP'))),
       kicker(pronto ? L('mundo concluído', 'world complete') : null), h('h1', { tabindex: '-1' }, pronto ? L(`${nomeMundo(mundo.numero)} se encheu de mel!`, `${nomeMundo(mundo.numero)} is full of honey!`) : t('fimTitulo')),
       xpGanho ? null : h('p', { class: 'small' }, L('Esta você já tinha feito.', 'You had done this one before.')), avisoNovas(novas),
@@ -202,4 +207,15 @@ export function telaMissao(C, raiz, id) {
     focarTitulo(); anunciar(`${F.corpo.querySelector('h1').textContent} ${xpGanho ? t('fimXp', { n: xpGanho }) : ''}`);
   }
   ir(passo);
+}
+
+// Link para missão que não existe ou ainda está travada: explica e aponta por onde seguir.
+function missaoFechada(C, raiz, id) {
+  const mi = C.missoes[id], prox = proximaMissao(C);
+  const seguir = prox ? [[L('Ir para a próxima missão aberta', 'Go to the next open mission'), `#/missao/${prox}`]] : [];
+  if (!mi) { telaAviso(raiz, { kicker: L('Endereço sem missão', 'No mission here'), titulo: L('Essa missão não existe', 'This mission does not exist'), texto: L('O link não leva a nenhuma missão. Talvez ele esteja incompleto. Seu progresso continua salvo.', 'The link does not lead to any mission. It may be incomplete. Your progress is still saved.'), acoes: seguir }); return; }
+  const antes = C.ordem[C.ordem.indexOf(id) - 1];
+  telaAviso(raiz, { kicker: L('Missão fechada', 'Mission locked'), titulo: L(`“${tx(mi.titulo)}” ainda está fechada`, `“${tx(mi.titulo)}” is still locked`),
+    texto: L(`As missões abrem em ordem. Esta abre quando você terminar “${tx(C.missoes[antes].titulo)}”. Se já sabe o assunto, o teste “Já sei um pouco” libera a parte inteira.`, `Missions open in order. This one opens when you finish “${tx(C.missoes[antes].titulo)}”. If you already know the topic, the “I know a bit” test unlocks the whole part.`),
+    acoes: [...seguir, [L('Fazer o teste “Já sei um pouco”', 'Take the “I know a bit” test'), `#/diagnostico/${C.mundos[mi.mundo - 1].ato}`, 'branco']] });
 }
