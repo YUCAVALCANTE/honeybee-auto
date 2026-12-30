@@ -47,22 +47,59 @@ export function telaProjeto(C, raiz) {
     com = c; D9 = ds; escolhas.length = 0; escolhas.push(...lidas); i = R.i; rodada = R.rodada;
     return true;
   }
-  // Este aparelho ficou para trás: segue do estado mais avançado e avisa, sem travar a tela
-  const avisar = msg => { F.corpo.prepend(h('p', { class: 'aviso-faixa novo', role: 'status' }, msg)); anunciar(msg); };
+  // Faixa de aviso no topo do passo (uma só por vez). Nunca troca a tela sozinha: o botão leva quando a pessoa quiser.
+  const avisar = (msg, botao) => {
+    F.corpo.querySelector('.pf-aviso')?.remove();
+    const faixa = h('p', { class: 'aviso-faixa novo pf-aviso', role: 'status' }, msg, botao ? ' ' : null, botao ? h('button', { type: 'button', class: 'btn mini branco', onclick: botao[1] }, botao[0]) : null);
+    F.corpo.prepend(faixa); anunciar(msg);
+  };
+  const MSG = {
+    avancou: n => L(`Este projeto avançou em outro aparelho ou aba, até o passo ${n}.`, `This project moved ahead on another device or tab, up to step ${n}.`),
+    continua: n => L(`Este projeto avançou em outro aparelho ou aba. Você continua do passo ${n}.`, `This project moved ahead on another device or tab. You continue from step ${n}.`),
+    entregue: () => L('Este projeto já foi entregue em outro aparelho ou aba. Se quiser, comece de novo.', 'This project was already delivered on another device or tab. You can start again if you like.'),
+    trocado: (op, n) => L(`O rascunho foi trocado em outro aparelho ou aba: agora a operação é “${op}”, no passo ${n}.`, `The draft was replaced on another device or tab: the operation is now “${op}”, at step ${n}.`),
+    descartado: () => L('O rascunho foi descartado em outro aparelho ou aba, para recomeçar com outra operação.', 'The draft was discarded on another device or tab, to start again with another operation.'),
+  };
+  // Este aparelho ficou para trás (ou a pessoa pediu para ir): segue do estado mais avançado e avisa, sem travar a tela
   function adotar() {
-    const r = E.rascunhoAtual();
-    if (retomar()) { passo(); avisar(L(`Este projeto avançou em outro aparelho ou aba. Você continua do passo ${i + 1}.`, `This project moved ahead on another device or tab. You continue from step ${i + 1}.`)); return; }
+    const r = E.rascunhoAtual(), rodadaAntes = modo === 'passo' ? rodada : null;
+    if (retomar()) { passo(); avisar(rodadaAntes != null && rodada > rodadaAntes ? MSG.trocado(tx(com.nome), i + 1) : MSG.continua(i + 1)); return; }
     escolhas.length = 0; i = -1; abertura();
-    if (r?.fim) avisar(L('Este projeto já foi entregue em outro aparelho ou aba. Se quiser, comece de novo.', 'This project was already delivered on another device or tab. You can start again if you like.'));
+    if (r?.fim) avisar(MSG.entregue()); else if (r) avisar(MSG.descartado());
   }
-  // progresso que chega da conta ou de outra aba enquanto o projeto está aberto
+  // Progresso que chega da conta ou de outra aba enquanto o projeto está aberto: a tela em uso não pula (o que a pessoa
+  // está marcando fica); aparece a faixa com o botão "Ir para o passo N". Registrar um passo vencido também leva para lá.
   const deFora = () => {
     if (!F.corpo.isConnected) { document.removeEventListener('progresso-de-fora', deFora); return; }
     if (modo === 'parecer') return;
     const r = E.rascunhoAtual(); if (!r) return;
-    const aqui = modo === 'passo' ? { rodada, i, em: Infinity } : null; // só adota o que está mais adiante, nunca o mesmo passo
-    if (E.compararRascunhos(r, aqui) > 0 && (aqui || !r.fim)) adotar();
+    const aqui = modo === 'passo' ? { rodada, i, em: Infinity } : null; // só o que está mais adiante, nunca o mesmo passo
+    if (E.compararRascunhos(r, aqui) <= 0) return;
+    const R = E.rascunhoProjeto(), retomavel = R && P.comunidades.some(c => c.id === R.com);
+    const nome = retomavel && tx(P.comunidades.find(c => c.id === R.com).nome);
+    if (retomavel && modo === 'passo' && R.rodada > rodada) avisar(MSG.trocado(nome, R.i + 1), [L(`Ir para o passo ${R.i + 1}`, `Go to step ${R.i + 1}`), adotar]);
+    else if (retomavel) avisar(MSG.avancou(R.i + 1), [L(`Ir para o passo ${R.i + 1}`, `Go to step ${R.i + 1}`), adotar]);
+    else if (modo === 'passo') avisar(r.fim ? MSG.entregue() : MSG.descartado(), [L('Ver a abertura do projeto', 'See the project opening'), adotar]);
   };
+  // "Trocar de operação": confirma num diálogo, descarta o rascunho e abre uma rodada nova na abertura
+  function trocar() {
+    const fechar = () => { dlg.close(); dlg.remove(); };
+    const dlg = h('dialog', { class: 'sair-dialogo', 'aria-labelledby': 'pf-troca-t' },
+      h('h2', { id: 'pf-troca-t' }, L('Trocar de operação?', 'Switch operation?')),
+      h('p', {}, i > 0
+        ? L(`O rascunho atual, com ${i === 1 ? '1 passo registrado' : `${i} passos registrados`} em “${tx(com.nome)}”, será descartado. O projeto recomeça do passo 1 com a operação que você escolher.`, `The current draft, with ${i === 1 ? '1 recorded step' : `${i} recorded steps`} for “${tx(com.nome)}”, will be discarded. The project starts again from step 1 with the operation you choose.`)
+        : L(`O rascunho atual, em “${tx(com.nome)}”, será descartado. O projeto recomeça do passo 1 com a operação que você escolher.`, `The current draft, for “${tx(com.nome)}”, will be discarded. The project starts again from step 1 with the operation you choose.`)),
+      h('div', { class: 'sair-botoes' },
+        h('button', { type: 'button', class: 'btn laranja', onclick: () => {
+          fechar();
+          if (!E.descartarProjeto(rodada)) { adotar(); return; }
+          escolhas.length = 0; i = -1; F.pedirConfirmacao(false); abertura();
+          avisar(L('Rascunho descartado. Escolha a operação e comece de novo.', 'Draft discarded. Choose the operation and start again.'));
+        } }, L('Descartar e trocar', 'Discard and switch')),
+        h('button', { type: 'button', class: 'btn branco', onclick: () => { fechar(); F.corpo.querySelector('.pf-trocar button')?.focus(); } }, L('Continuar este rascunho', 'Keep this draft'))));
+    dlg.addEventListener('cancel', e => { e.preventDefault(); fechar(); F.corpo.querySelector('.pf-trocar button')?.focus(); });
+    document.body.append(dlg); dlg.showModal();
+  }
   document.addEventListener('progresso-de-fora', deFora);
   const foco = () => { F.corpo.querySelector('h1').focus({ preventScroll: true }); scrollTo({ top: 0 }); };
   function abertura() {
@@ -79,7 +116,8 @@ export function telaProjeto(C, raiz) {
     F.progresso(i / N, { atual: i + 1, total: N }); F.pedirConfirmacao(true); G.reagir(null);
     const d = D9[i], x = montarExercicio(d.lab || { tipo: 'escolha', enunciado: d.enunciado, opcoes: d.opcoes });
     const aviso = h('p', { class: 'retorno aviso', hidden: true, role: 'status' });
-    limpar(F.corpo).append(h('p', { class: 'kicker' }, `${tx(com.nome)} · ${tx(d.tema)}`), ...enunciado(d.enunciado), (d.contexto || d.lab?.contexto || []).map(contexto), x.el, aviso);
+    limpar(F.corpo).append(h('p', { class: 'kicker' }, `${tx(com.nome)} · ${tx(d.tema)}`), ...enunciado(d.enunciado), (d.contexto || d.lab?.contexto || []).map(contexto), x.el, aviso,
+      h('p', { class: 'pf-trocar' }, h('button', { type: 'button', class: 'btn mini branco', onclick: trocar }, L('Trocar de operação', 'Switch operation'))));
     dizer(prova(d) === 'bancada' ? L('Quando as metas estiverem marcadas, registre.', 'When the goals are ticked, record it.') : prova(d) ? L('Confira a unidade antes de registrar.', 'Check the unit before recording.') : L('Pense em quem vai manter esse fluxo quando você sair de férias.', 'Think of who will maintain this flow when you go on holiday.'));
     limpar(F.botoes).append(x.recomecar || null, h('button', { type: 'button', class: 'btn laranja', onclick: () => {
       const r = x.conferir();

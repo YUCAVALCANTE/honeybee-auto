@@ -296,6 +296,18 @@ export function salvarProjeto(r, fimDaRodada) {
   registrarAtividade(); salvar();
   return true;
 }
+// "Trocar de operação": descarta o rascunho e abre uma rodada nova, ainda sem operação (a pessoa escolhe na abertura).
+// A rodada nova vence o rascunho antigo em qualquer aparelho. Devolve false sem mexer em nada quando o guardado já está
+// numa rodada mais nova que a desta tela (outra aba ou aparelho já recomeçou): quem chama adota.
+export function descartarProjeto(rodadaDaTela) {
+  juntarDoAparelho();
+  const m = missao('projeto-final'), atual = rodadaDe(m.rascunho);
+  if (m.rascunho && atual > (rodadaDaTela || 1)) return false;
+  const em = Math.max(Date.now(), (m.rascunho?.em || 0) + 1);
+  m.rascunho = { rodada: atual + 1, com: null, i: 0, escolhas: [], em };
+  registrarAtividade(); salvar();
+  return true;
+}
 export function marcarLicao(id) { E.licoes[id] = true; salvar(); }
 export function marcarAntes() { E.antesVisto = true; salvar(); }
 // Diagnóstico "Já sei um pouco": a missão que a pessoa já domina fica liberada (não conta como concluída para o certificado)
