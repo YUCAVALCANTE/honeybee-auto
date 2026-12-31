@@ -64,7 +64,7 @@ const T = {
     erroCarregar: 'O jogo não terminou de baixar. Pode ter sido a internet.', semArmazenamento: 'Este navegador não deixa guardar o progresso. Dá para jogar, mas ele some ao fechar.',
     oficina: 'Bancada livre', oficinaTx: 'Uma semana de pedidos para ligar e desligar peças', abelha: 'A abelha de verdade', quemHoney: 'Honey', quemGui: 'Gui', quemNeide: 'Dona Neide', quemJade: 'Jade',
     avisoSimulado: 'tudo aqui é simulado. Nenhum fluxo envia mensagem, mexe em conta ou conecta serviço de verdade.',
-    nivelNome1: 'Operária curiosa', nivelNome2: 'Mapeadora de processos', nivelNome3: 'Montadora de gatilhos', nivelNome4: 'Tradutora de dados', nivelNome5: 'Guarda das falhas', nivelNome6: 'Medidora de ganhos', nivelNome7: 'Arquiteta da colmeia',
+    nivelNome1: 'Operária curiosa', nivelNome2: 'Mapeadora de processos', nivelNome3: 'Montadora de gatilhos', nivelNome4: 'Tradutora de dados', nivelNome5: 'Guarda das falhas', nivelNome6: 'Medidora de ganhos', nivelNome7: 'Arquiteta da colmeia', nivelNome8: 'Guia da dança', nivelNome9: 'Fundadora do enxame', nivelNome10: 'Rainha dos fluxos',
   },
   en: {
     tentarDeNovo: 'Try again',
@@ -95,7 +95,7 @@ const T = {
     erroCarregar: 'The game didn\'t finish downloading. It may have been the connection.', semArmazenamento: 'This browser won\'t let us save progress. You can play, but it is lost when you close it.',
     oficina: 'Open bench', oficinaTx: 'A week of orders to switch pieces on and off', abelha: 'The real honeybee', quemHoney: 'Honey', quemGui: 'Gui', quemNeide: 'Dona Neide', quemJade: 'Jade',
     avisoSimulado: 'everything here is simulated. No flow sends messages, touches accounts or connects to real services.',
-    nivelNome1: 'Curious worker', nivelNome2: 'Process mapper', nivelNome3: 'Trigger builder', nivelNome4: 'Data translator', nivelNome5: 'Failure guard', nivelNome6: 'Gain measurer', nivelNome7: 'Hive architect',
+    nivelNome1: 'Curious worker', nivelNome2: 'Process mapper', nivelNome3: 'Trigger builder', nivelNome4: 'Data translator', nivelNome5: 'Failure guard', nivelNome6: 'Gain measurer', nivelNome7: 'Hive architect', nivelNome8: 'Dance guide', nivelNome9: 'Swarm founder', nivelNome10: 'Queen of the flows',
   },
 };
 

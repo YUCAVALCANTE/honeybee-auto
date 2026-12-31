@@ -3,6 +3,7 @@
 // pela direita, corre de novo e volta pela esquerda, desenhando um oito. Com "reduzir movimento" o oito fica desenhado, parado.
 import { h, s, hexD, bicho, nomeQuem } from './ui.js';
 import { L } from './i18n.js';
+import { gestoDeEspera } from './espera.js';
 
 export const POSES = ['feliz', 'preocupa', 'pensa', 'aponta', 'voa', 'comemora'];
 const A = -96, B = 96;
@@ -50,6 +51,7 @@ export function guia(limpar, rico) {
   const vivo = honeyVivo('no-palco'), balao = h('div', { class: 'balao', role: 'status' }), rot = h('p', { class: 'rotulo guia-rot' }, ROTULO['']());
   const legenda = h('p', { class: 'guia-leg' }, L('Quando acha flores boas, a abelha corre em linha reta balançando o corpo e volta em curva, um lado de cada vez: desenha um oito. A Honey dança quando você acerta.', 'When a bee finds good flowers, she runs straight ahead waggling her body and loops back, one side at a time: she draws a figure eight. Honey dances when you get it right.'));
   const el = h('div', { class: 'guia' }, rot, vivo.el, legenda, h('div', { class: 'guia-fala' }, balao));
+  gestoDeEspera(vivo.el, () => !vivo.el.classList.contains('dancando'));
   return { el, balao, dizer(txt) { limpar(balao).append(rico(txt)); }, reagir(x) { vivo.reagir(x); el.dataset.humor = x || ''; rot.textContent = (ROTULO[x || ''] || ROTULO[''])(); } };
 }
 export { bicho, nomeQuem };
