@@ -37,7 +37,7 @@ HTML, CSS e JavaScript puros, sem etapa de build. O conteúdo é escrito em Pyth
 | `ferramentas/arte2/` | a arte em prancha técnica (colmeia hexagonal, fluxogramas, âmbar e grafite), desenhada por código: `python3 ferramentas/arte2/montar.py` refaz todas as imagens de `img/` |
 | `js/jogo/fluxos.js` | os modelos de processo, fluxo, ROI e plataforma, em funções puras |
 | `js/jogo/favos.js`, `js/jogo/bancada.js` | o favo, a lista e os números de cada bancada |
-| `supabase/esquema.sql` | tabela do progresso para quem usa a conta opcional |
+| `supabase/esquema.sql` | tabela do progresso para quem usa a conta |
 
 ## Fontes
 

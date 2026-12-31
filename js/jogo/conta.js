@@ -81,12 +81,67 @@ async function provedoresAtivos() {
   const corte = new AbortController(), t = setTimeout(() => corte.abort(), 2500);
   try {
     const r = await fetch(`${NUVEM.url}/auth/v1/settings`, { headers: { apikey: NUVEM.chave }, signal: corte.signal });
+    if (!r.ok) throw new Error('conta');
     const j = await r.json();
     ativos = NUVEM.provedores.filter(p => j.external?.[p]);
   } catch { ativos = null; }
   clearTimeout(t);
   return ativos;
 }
+
+// Se o login volta com erro, o Supabase põe error=... na busca e no # do endereço. Lê e limpa já ao carregar, antes de o
+// jogo usar o # como tela. Do endereço só aproveita o código curto, nunca o texto: um link qualquer poderia trazer texto falso.
+let erroDaVolta = (() => {
+  const busca = new URLSearchParams(location.search), hash = new URLSearchParams(location.hash.slice(1)), le = k => hash.get(k) || busca.get(k);
+  if (!le('error') && !le('error_code')) return null;
+  history.replaceState(history.state, '', location.pathname + (hash.has('error') || hash.has('error_code') ? '' : location.hash));
+  const codigo = [le('error_code'), le('error')].find(c => /^[a-z0-9_]{1,40}$/.test(c || '')) || '';
+  return { cancelou: le('error') === 'access_denied' && !/expired|disabled|banned/.test(codigo), codigo };
+})();
+const voltouComCodigo = /[?&]code=/.test(location.search);
+const textoDoErro = e => e.cancelou
+  ? L('A entrada foi cancelada antes do fim. Se quiser, tente de novo. O seu progresso continua neste aparelho.', 'Sign-in was cancelled before it finished. You can try again. Your progress is still on this device.')
+  : L('A entrada não foi concluída: o serviço de contas devolveu um erro. Tente de novo ou escolha outra opção. O seu progresso continua neste aparelho.', 'Sign-in did not finish: the account service returned an error. Try again or choose another option. Your progress is still on this device.') + (e.codigo ? L(` (código: ${e.codigo})`, ` (code: ${e.codigo})`) : '');
+const contaFora = () => L('O serviço de contas não respondeu. Confira a internet e tente de novo em alguns minutos. O seu progresso continua guardado neste aparelho.', 'The account service did not respond. Check your connection and try again in a few minutes. Your progress is still saved on this device.');
+function avisarErroDaVolta() { if (erroDaVolta && !U) abrirConta(textoDoErro(erroDaVolta)); erroDaVolta = null; }
+
+// ---------- a primeira missão é livre; para continuar, a pessoa entra ----------
+// O jogo muda de tela pelo # do endereço. Este módulo carrega antes da tela inicial, então ouve a mudança primeiro: se a tela
+// pedida precisa de conta e ninguém entrou, a tela atual fica como está e a janela de entrar abre. Quem já tem sessão guardada
+// passa mesmo sem internet. Depois do login, a pessoa vai direto para a tela que tinha pedido.
+// Em localhost a porta fica aberta, para os testes e para quem contribui; testes/porta.mjs a fecha com window.PORTA_FECHADA.
+const LIVRE = ['m01a'];
+const ABERTAS = ['mapa', 'mundo', 'diario', 'conquistas', 'certificado', 'abelha'];
+const CHAVE_PEDIDA = 'honeybee-auto:pedida';
+const portaAberta = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !window.PORTA_FECHADA;
+const precisaEntrar = () => {
+  const [, tela, id] = /^#\/([\w-]+)(?:\/([\w-]+))?/.exec(location.hash) || [];
+  return !!tela && !portaAberta && !U && !temSessao() && !ABERTAS.includes(tela) && !LIVRE.includes(id);
+};
+let telaAtual = '#/', pedida = '';
+function vigiar(ev) {
+  if (!precisaEntrar()) { telaAtual = location.hash || '#/'; return; }
+  pedida = location.hash;
+  history.replaceState(history.state, '', location.pathname + location.search + telaAtual);
+  ev?.stopImmediatePropagation();
+  if (ev) pedirParaEntrar(); else setTimeout(pedirParaEntrar, 600); // na abertura, espera a tela inicial aparecer
+}
+function pedirParaEntrar() { if (!U && !document.querySelector('dialog.conta')) abrirConta('', true); }
+addEventListener('hashchange', vigiar);
+vigiar();
+// A sessão acabou (ou a pessoa saiu) com uma tela fechada aberta: volta ao início.
+function conferirTela(pedir = true) {
+  if (!precisaEntrar()) return;
+  if (pedir) { pedida = location.hash; pedirParaEntrar(); }
+  telaAtual = '#/'; location.hash = '#/';
+}
+function guardarPedida() { try { if (pedida) sessionStorage.setItem(CHAVE_PEDIDA, pedida); } catch { /* sem armazenamento */ } }
+function irParaPedida() {
+  try { pedida = sessionStorage.getItem(CHAVE_PEDIDA) || ''; sessionStorage.removeItem(CHAVE_PEDIDA); } catch { /* sem armazenamento */ }
+  if (/^#\/[\w/-]+$/.test(pedida)) location.hash = pedida;
+  pedida = '';
+}
+
 
 // Tira ?code=... do endereço depois da volta do login, sem perder a tela (#/...).
 function limparEndereco() {
@@ -102,6 +157,7 @@ async function entrou(ses) {
   lido = false;
   aoMudar();
   await enviar();
+  irParaPedida();
 }
 
 // Lê a linha da pessoa e junta com o que está no aparelho. Lê de novo antes de toda gravação: assim um aparelho que
@@ -155,7 +211,7 @@ export async function iniciarConta(quandoMudar) {
   aoMudar = quandoMudar || aoMudar;
   E.quandoSalvar(() => { if (sb && U) { clearTimeout(envioT); envioT = setTimeout(enviar, 800); } });
   addEventListener('pagehide', () => { if (envioT && U) { clearTimeout(envioT); enviar(); } });
-  if (!temSessao()) return;
+  if (!temSessao()) { avisarErroDaVolta(); return; }
   situacao = 'carregando';
   try {
     await conectar();
@@ -163,16 +219,20 @@ export async function iniciarConta(quandoMudar) {
     if (error) throw error;
     limparEndereco();
     if (data.session) await entrou(data.session);
-    else { situacao = 'fora'; aoMudar(); }
+    else { situacao = 'fora'; aoMudar(); if (voltouComCodigo) erroDaVolta ||= { cancelou: false, codigo: '' }; }
   } catch {
     limparEndereco();
-    situacao = 'fora'; aoMudar();
+    situacao = 'fora'; aoMudar(); if (voltouComCodigo) erroDaVolta ||= { cancelou: false, codigo: '' };
   }
+  avisarErroDaVolta(); conferirTela();
 }
 
 async function entrar(p) {
+  if (navigator.onLine === false || !await provedoresAtivos()) throw new Error('rede'); // conta fora do ar: melhor avisar aqui do que abrir uma página de erro
   await conectar();
-  await sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: location.origin + location.pathname, ...(p === 'azure' ? { scopes: 'email' } : {}) } });
+  guardarPedida();
+  const { error } = await sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: location.origin + location.pathname, ...(p === 'azure' ? { scopes: 'email profile' } : {}) } });
+  if (error) throw error;
 }
 
 // Sai da conta. O progresso deste aparelho só é tirado daqui depois que a conta confirmou que ele foi gravado.
@@ -187,7 +247,7 @@ async function sair(ficar = false) {
   if (salvo) E.limparProgresso(); else E.esquecerNome(); // o nome do certificado nunca fica para a próxima pessoa
   const r = sb ? await Promise.race([sb.auth.signOut().catch(e => ({ error: e })), new Promise(ok => { setTimeout(ok, 3000, { error: 'tempo' }); })]) : null;
   if (r?.error) { try { localStorage.removeItem(CHAVE_SESSAO); } catch { /* sem armazenamento */ } } // sem rede, a biblioteca guardaria a sessão
-  aoMudar();
+  aoMudar(); conferirTela(false);
   return salvo ? 'salvo' : 'mantido';
 }
 export const contaConectada = () => !!(sb && U);
@@ -263,12 +323,12 @@ export function botaoConta() {
     U ? h('span', { class: 'inicial', 'aria-hidden': 'true' }, (nome.trim()[0] || '?').toUpperCase()) : [icone('cracha'), h('span', { class: 'cb-tx', 'aria-hidden': 'true' }, L('Entrar', 'Sign in'))]);
 }
 
-export function abrirConta() {
+export function abrirConta(erro = '', pedir = false) {
   const voltarFoco = document.activeElement;
   const fechar = () => { dlg.close(); dlg.remove(); if (voltarFoco?.isConnected) voltarFoco.focus?.(); };
   const corpo = h('div', { class: 'conta-corpo' });
   const dlg = h('dialog', { class: 'ajustes conta', 'aria-labelledby': 'ct-t' },
-    h('div', { class: 'aj-cab' }, h('h2', { id: 'ct-t' }, U ? L('Sua conta', 'Your account') : L('Entrar na Code Fauna', 'Sign in to Code Fauna')),
+    h('div', { class: 'aj-cab' }, h('h2', { id: 'ct-t' }, U ? L('Sua conta', 'Your account') : pedir ? L('Entre para continuar', 'Sign in to continue') : L('Entrar na Code Fauna', 'Sign in to Code Fauna')),
       h('button', { class: 'botao-icone', type: 'button', 'aria-label': t('fechar'), onclick: fechar }, '✕')),
     corpo);
   dlg.addEventListener('cancel', e => { e.preventDefault(); fechar(); });
@@ -313,24 +373,26 @@ export function abrirConta() {
 
   // os botões aparecem na hora (nunca uma janela parada em "carregando"); quando a conta responde, some o que não estiver ligado
   const lista = h('div', { class: 'provedores', role: 'group', 'aria-label': L('Entrar com', 'Sign in with') });
-  const falha = h('p', { class: 'small aviso-conta', role: 'alert', hidden: true });
+  const falha = h('p', { class: 'small aviso-conta', role: 'alert', hidden: !erro }, erro);
   const botao = p => h('button', { class: `btn creme provedor prov-${p}`, type: 'button', 'data-prov': p, onclick: async e => {
     const b = e.currentTarget; b.disabled = true;
     falha.hidden = true;
     try { await entrar(p); } catch {
       b.disabled = false;
-      falha.textContent = L('Não deu para abrir o login agora. Confira a internet e tente de novo. Você pode continuar jogando sem conta.', 'Could not open the sign-in right now. Check your connection and try again. You can keep playing without an account.');
+      falha.textContent = contaFora();
       falha.hidden = false;
     }
   } }, MARCAS[p](), L(`Entrar com ${NOME_PROV[p]}`, `Sign in with ${NOME_PROV[p]}`));
   lista.append(...(ativos && ativos.length ? ativos : NUVEM.provedores).map(botao));
   corpo.append(
-    h('p', {}, L('Não precisa de conta para jogar. Entrando, o progresso fica salvo na nuvem, você continua em outro aparelho e pode emitir o certificado com código de validação. É a mesma conta dos outros jogos da Code Fauna.', 'You do not need an account to play. Signing in saves your progress in the cloud, lets you continue on another device and issue the certificate with a verification code. It is the same account as the other Code Fauna games.')),
-    lista, falha,
-    h('p', { class: 'small' }, L('Guardamos só o seu progresso neste jogo. Dá para baixar ou apagar tudo quando quiser.', 'We only store your progress in this game. You can download or delete everything whenever you like.')));
+    h('p', {}, L('A primeira missão é livre. Para continuar, entre com a sua conta: é grátis, e o que você já fez neste aparelho vai junto. O progresso fica salvo na nuvem, você continua em outro aparelho e pode emitir o certificado com código de validação. É a mesma conta dos outros jogos da Code Fauna.', 'The first mission is open to everyone. To go on, sign in with your account: it is free, and what you have already done on this device comes with you. Your progress is saved in the cloud, you can continue on another device and issue the certificate with a verification code. It is the same account as the other Code Fauna games.')),
+    falha, lista,
+    h('p', { class: 'small' }, L('Entre sempre com a mesma conta. Com outro e-mail, o jogo abre uma conta separada, sem o seu progresso.', 'Always sign in with the same account. With another email, the game opens a separate account, without your progress.')),
+    h('p', { class: 'small' }, L('Guardamos o seu nome, e-mail, foto do perfil e progresso, só para salvar o seu jogo. Não mandamos e-mails. Dá para baixar ou apagar tudo quando quiser.', 'We store your name, email, profile picture and progress, only to save your game. We do not send emails. You can download or delete everything whenever you like.')));
   queueMicrotask(() => lista.querySelector('button')?.focus());
   provedoresAtivos().then(at => {
     // se não deu para saber quais estão ligados, ficam os três; o login avisa se algum não estiver
+    if (!at && !erro) { falha.textContent = contaFora(); falha.hidden = false; }
     if (!at || !at.length) return;
     const tinhaFoco = lista.contains(document.activeElement);
     lista.querySelectorAll('button[data-prov]').forEach(b => { if (!at.includes(b.dataset.prov)) b.remove(); });
