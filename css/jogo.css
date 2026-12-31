@@ -723,8 +723,8 @@ input[type=text], input[type=number], select, textarea { border: 2px solid var(-
 @media (max-width: 760px) {
   .capa { padding: 1rem 1.1rem 1.2rem; gap: .6rem; }
   .capa-tx { display: contents; }
-  .capa .kicker { order: 1; } .titulo-marca { order: 2; } .capa .slogan { order: 3; } .prancha { order: 4; margin: 0 -.3rem; }
-  .resumo { order: 5; } .acoes-par { order: 6; flex-direction: column; align-items: stretch; } .nota { order: 7; } .corpo-capa { order: 8; } .proxima { order: 5; }
+  .capa .kicker { order: 1; } .titulo-marca { order: 2; } .capa .slogan { order: 3; } .prancha { order: 8; margin: 0 -.3rem; }
+  .resumo { order: 4; } .proxima { order: 5; } .acoes-par { order: 6; flex-direction: column; align-items: stretch; } .nota { order: 7; } .corpo-capa { order: 9; } /* o botão de começar cabe na primeira tela; a prancha vem depois */
   .prancha .pr-pc { display: none; } .prancha .pr-cel, .legenda-prancha { display: block; }
   .legenda-prancha p { font: 500 .78rem/1.4 var(--mono); color: var(--grafite-m); margin: .2rem .3rem .5rem; } .legenda-prancha b { color: var(--grafite); }
   .legenda-prancha ul { list-style: none; margin: 0 .3rem; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .8rem; }
@@ -988,3 +988,11 @@ input[type=text], input[type=number], select, textarea { border: 2px solid var(-
 /* projeto final: trocar de operação fica longe do "Registrar", depois do passo, separado por um fio */
 .pf-trocar { margin: 2rem 0 0; padding-top: 1rem; border-top: 1px dashed var(--grafite-m); }
 .pf-aviso .btn { margin-left: .4rem; vertical-align: middle; }
+
+/* o gesto de quem espera (js/jogo/espera.js): a Honey requebra de leve na célula e diz oi */
+.honey-vivo { position: relative; }
+.oi { position: absolute; z-index: 2; right: 4%; top: 4%; padding: .15rem .55rem .2rem; background: var(--ambar); color: var(--grafite); font: 600 .95rem/1.3 var(--mono); pointer-events: none; animation: oi 2.6s ease-out both; }
+.acena .hv-parada { transform-box: view-box; transform-origin: 50% 50%; animation: acena .4s ease-in-out 6 alternate; }
+@media (max-width: 900px) { .oi { right: -30px; top: -10px; font-size: .8rem; } }
+@keyframes acena { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes oi { 0% { opacity: 0; transform: translateY(6px); } 12%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
