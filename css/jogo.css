@@ -999,3 +999,11 @@ input[type=text], input[type=number], select, textarea { border: 2px solid var(-
 
 /* a Honey vai de um mundo para o outro no mapa; clicar no bicho faz ele falar */
 .prancha, .hv-svg { cursor: pointer; }
+
+/* conquista nova: a célula é construída: três lados, depois a cera enche e fecha; uma vez só */
+.novas li > :first-child { animation: celula-fecha 0.95s ease-out 0.35s both; }
+.novas li:nth-child(2) > :first-child { animation-delay: 0.8s; }
+.novas li:nth-child(3) > :first-child { animation-delay: 1.25s; }
+@keyframes celula-fecha { 0% { opacity: 0; transform: scale(.3) rotate(-60deg); } 35% { opacity: .7; transform: scale(.72) rotate(-60deg); } 50% { transform: scale(.72) rotate(0); } 80% { opacity: 1; transform: scale(1.07) rotate(0); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .novas li > :first-child { animation: none; } }
+.sem-movimento .novas li > :first-child { animation: none; }
