@@ -5,6 +5,8 @@ import { h, s, rico, anunciar, limpar, rodape, mundo as celula, bicho, marca, se
 import * as E from './estado.js';
 import { pranchaHoney } from './prancha.js';
 import { icone, ICONES } from './icones.js';
+import { vozDoBicho } from './sons.js';
+import { andarNoMapa } from './caminho.js';
 import { telaMissao } from './missao.js';
 import { telaRevisao, itensDevidos } from './revisao.js';
 import { telaDiagnostico } from './diagnostico.js';
@@ -45,6 +47,14 @@ function montarTopo() {
 
 // ---------- capa: o texto à esquerda e a prancha 01 da Honey à direita; embaixo a faixa do ciclo de cada missão ----------
 const CICLO = () => [[L('observar', 'observe'), 'terminal'], [L('prever', 'predict'), 'processo'], [L('experimentar', 'experiment'), 'processo'], [L('interpretar', 'interpret'), 'processo'], [L('transferir', 'transfer'), 'terminal']];
+// clicar no bicho, em qualquer tela: ele dá um pulinho e fala
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('.prancha, .hv-svg');
+  if (!b) return;
+  if (!document.documentElement.classList.contains('sem-movimento')) b.animate?.([{ transform: 'translateY(0)' }, { transform: 'translateY(-7%)' }, { transform: 'translateY(0)' }], { duration: 420, easing: 'ease-out', composite: 'add' });
+  vozDoBicho();
+});
+
 function telaInicio() {
   const st = E.estado(), prox = proximaMissao(C), novo = !Object.keys(st.missoes).length;
   const destino = prox ? [`#/missao/${prox}`, novo ? t('comecar') : t('continuar')] : st.missoes[C.projeto.id]?.concluida ? ['#/certificado', t('certificado')] : ['#/projeto', t('projeto')];
@@ -62,6 +72,8 @@ function telaInicio() {
   const ciclo = h('div', { class: 'ciclo' }, h('div', { class: 'ciclo-in' }, h('p', { class: 'rotulo' }, L('Toda missão segue o fluxo', 'Every mission follows the flow')),
     h('ol', {}, CICLO().map(([c, f]) => h('li', { class: f }, h('span', { class: 'no' }, c), h('span', { class: 'liga', 'aria-hidden': 'true' }))))));
   limpar(raiz).append(h('div', { class: 'casa-pag' }, entrada, ciclo, mapa(), totalFeitas(C) ? placar() : null, prateleira(), rodape()));
+  const vez = proximaMissao(C);
+  andarNoMapa(raiz.querySelector('.marco-anda'), [...raiz.querySelectorAll('[data-mundo]')].map(el => ({ id: el.dataset.mundo, el })), String(vez ? C.missoes[vez].mundo : ''), { olha: 0, escala: (raiz.querySelector('.favo-mapa')?.viewBox.baseVal.width || 1) / (raiz.querySelector('.favo-mapa')?.getBoundingClientRect().width || 1) });
 }
 
 // ---------- o mapa: a colmeia de verdade. Uma fileira (ou coluna) por ato, setas de fluxograma entre os mundos,
@@ -134,7 +146,7 @@ function favoMapa() {
     else g.append(s('path', { d: hp(R), fill: PAPEL, stroke: INK2, 'stroke-width': 1.4, 'stroke-dasharray': '5 4' }), s('path', { d: hp(R - 1), fill: `url(#hach${k})` }));
     const gs = cel ? .78 : 1, gy = cel ? y - 5 : y - 6, tam = 34 * gs;
     nums.append(s('text', { x, y: cel ? y - 26 : y - 34, class: `m-num ${e}` }, nn)); // fora do link: o nome acessível começa pelo texto visível
-    if (e === 'atual') { const w = cel ? 40 : 58; g.append(s('image', { href: 'img/honey.svg', x: x - w / 2, y: (cel ? y - 5 : y - 6) - w * .5, width: w, height: w * 290 / 300 })); }
+    if (e === 'atual') { const w = cel ? 40 : 58; g.append(s('g', { class: 'marco-anda' }, s('image', { href: 'img/honey.svg', x: x - w / 2, y: (cel ? y - 5 : y - 6) - w * .5, width: w, height: w * 290 / 300 }))); }
     else g.append(s('image', { href: `img/glifo-${nn}.svg`, x: x - tam / 2, y: gy - tam / 2, width: tam, height: tam, opacity: e === 'fechado' ? .75 : 1 }));
     g.append(s('text', { x, y: cel ? y + 24 : y + 29, class: 'm-nome' }, nomeMundo(n)));
     if (!cel) m.missoes.forEach((_, i) => { const px = x - 14 + i * 14, py = y + 44, feita = i < f; g.append(s('path', { d: hexD(px, py, 4.6), fill: feita ? INK : e === 'atual' && i === f ? AMB : 'none', stroke: e === 'fechado' ? INK2 : INK, 'stroke-width': 1.3 })); });

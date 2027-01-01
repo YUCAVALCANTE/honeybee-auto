@@ -996,3 +996,6 @@ input[type=text], input[type=number], select, textarea { border: 2px solid var(-
 @media (max-width: 900px) { .oi { right: -30px; top: -10px; font-size: .8rem; } }
 @keyframes acena { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
 @keyframes oi { 0% { opacity: 0; transform: translateY(6px); } 12%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+/* a Honey vai de um mundo para o outro no mapa; clicar no bicho faz ele falar */
+.prancha, .hv-svg { cursor: pointer; }
