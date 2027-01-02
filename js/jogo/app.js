@@ -1,5 +1,6 @@
 // Honeybee.auto: abertura do jogo, rotas e telas (o favo da cooperativa, uma célula por mundo, caderno, selos).
 // Rotas: #/  #/mundo/N  #/missao/ID  #/revisao  #/diagnostico[/N]  #/projeto  #/diario  #/conquistas  #/certificado  #/oficina  #/abelha
+import './cuidados.js';
 import { t, tx, L, getLang, setLang, idiomaInicial, nomeMundo } from './i18n.js';
 import { h, s, rico, anunciar, limpar, rodape, mundo as celula, bicho, marca, seta, hexD, hexEstado, telaAviso } from './ui.js';
 import * as E from './estado.js';
