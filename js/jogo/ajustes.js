@@ -2,7 +2,7 @@
 // Usado pelo jogo e pelas páginas de leitura (ementa, aulas, 404), para o topo ser o mesmo em todas.
 import { t, L, getLang } from './i18n.js';
 import { ligarSons, vozLigada, vozDoBicho } from './sons.js';
-import { h, anunciar } from './ui.js';
+import { h, anunciar, cliqueSeparado } from './ui.js';
 import * as E from './estado.js';
 import { contaConectada, gravarAgora } from './conta.js';
 
@@ -26,10 +26,11 @@ export function abrirAjustes({ trocarIdioma = () => {}, aoApagar = () => {} } = 
     c.checked = chave === 'animacoes' ? !document.documentElement.classList.contains('sem-movimento') : chave === 'somBicho' ? vozLigada() : a[chave] !== false && !!a[chave];
     return h('div', { class: 'aj-linha' }, h('label', { for: id }, rot), c, desc ? h('p', { class: 'small' }, desc) : null);
   };
-  let confirmar = false;
+  let confirmar = false; const separado = cliqueSeparado();
   // Conectado, apagar vale também para a conta (senão a próxima leitura da conta traria tudo de volta). O rótulo diz onde.
   const naConta = contaConectada();
-  const apagar = h('button', { type: 'button', class: 'btn branco perigo', onclick: async () => {
+  const apagar = h('button', { type: 'button', class: 'btn branco perigo', onclick: async e => {
+    if (!separado(e)) return;
     if (!confirmar) { confirmar = true; apagar.textContent = t('apagarQ'); return; }
     E.limparProgresso(naConta);
     if (naConta) await gravarAgora();

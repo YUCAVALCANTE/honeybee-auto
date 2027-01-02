@@ -9,7 +9,7 @@
 // do banco (supabase/esquema.sql): cada pessoa só lê e grava a própria linha.
 import { t, L } from './i18n.js';
 import { icone } from './icones.js';
-import { h, anunciar } from './ui.js';
+import { h, anunciar, cliqueSeparado } from './ui.js';
 import * as E from './estado.js';
 
 const NUVEM = {
@@ -338,7 +338,7 @@ export function abrirConta(erro = '', pedir = false) {
   dlg.showModal();
 
   if (U) {
-    let confirmar = false;
+    let confirmar = false; const separado = cliqueSeparado();
     const frase = () => (situacao === 'erro'
       ? L('Não deu para sincronizar agora. O progresso continua salvo neste aparelho.', 'Could not sync right now. Your progress is still saved on this device.')
       : situacao === 'dentro' ? L('Progresso sincronizado com a conta.', 'Progress synced with your account.')
@@ -348,7 +348,8 @@ export function abrirConta(erro = '', pedir = false) {
     let ultima = situacao;
     aoMudarJanela = () => { if (!dlg.isConnected) { aoMudarJanela = null; return; } if (situacao !== ultima && !estado.hasAttribute('data-fixo')) { ultima = situacao; estado.textContent = frase(); } };
     const aviso = h('p', { class: 'small aviso-apagar', hidden: true }, L('Isto apaga a conta Code Fauna inteira, com o progresso de todos os jogos e os certificados. Não dá para desfazer.', 'This deletes the whole Code Fauna account, with progress in every game and the certificates. It cannot be undone.'));
-    const apagar = h('button', { class: 'btn perigo mini', type: 'button', onclick: async () => {
+    const apagar = h('button', { class: 'btn perigo mini', type: 'button', onclick: async e => {
+      if (!separado(e)) return;
       if (!confirmar) { confirmar = true; apagar.textContent = matchMedia('(pointer: coarse)').matches ? L('Tem certeza? Toque de novo para apagar', 'Are you sure? Tap again to delete') : L('Tem certeza? Clique de novo para apagar', 'Are you sure? Click again to delete'); aviso.hidden = false; return; }
       apagar.disabled = true;
       if (await apagarConta()) { anunciar(L('Conta apagada.', 'Account deleted.')); fechar(); aoMudar(); }
