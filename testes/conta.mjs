@@ -214,7 +214,8 @@ const comEstado = (p, op, silencioso = false) => p.evaluate(async ([url, [o, id]
   await p.locator('.topo button[aria-label="Ajustes"], .topo .botao-icone[aria-label*="juste"]').first().click();
   const bt = p.getByRole('button', { name: /Apagar meu progresso no Honeybee\.auto, neste aparelho e na conta/ });
   ok(await bt.count() === 1, 'conectado, o botão diz que apaga no aparelho e na conta');
-  await bt.click(); await p.getByRole('button', { name: /Tem certeza/ }).click();
+  await bt.dblclick(); await p.waitForTimeout(700); ok(!!(await guardado(p)).missoes.m01a, 'duplo clique só pergunta, não apaga');
+  await p.getByRole('button', { name: /Tem certeza/ }).click();
   ok(await espera(() => !nuvem.dados.missoes?.m01a), 'a conta fica sem o progresso apagado');
   await p.reload(); await p.locator('.conta-btn.dentro').first().waitFor(); await p.waitForTimeout(1200);
   ok(!(await guardado(p)).missoes.m01a, 'ao recarregar, o progresso apagado não volta');
